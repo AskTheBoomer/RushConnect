@@ -6,6 +6,11 @@ type Inquiry = {
   email: string;
   phone: string;
   service: string;
+  // Guided job questions (#57). The cleaning ones are empty for other services.
+  square_feet: string;
+  cleaning_type: string;
+  frequency: string;
+  location: string;
   message: string;
 };
 
@@ -32,6 +37,14 @@ export async function sendInquiryEmail(inquiry: Inquiry) {
     `Email: ${inquiry.email}`,
     `Phone: ${inquiry.phone || "Not given"}`,
     `Interested in: ${inquiry.service}`,
+    ...(inquiry.cleaning_type
+      ? [
+          `Type of cleaning: ${inquiry.cleaning_type}`,
+          `How often: ${inquiry.frequency}`,
+          `Square feet: ${Number(inquiry.square_feet).toLocaleString("en-US")}`,
+        ]
+      : []),
+    `Location: ${inquiry.location}`,
     `Received: ${received}`,
     "",
     "Message:",
