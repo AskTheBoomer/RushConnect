@@ -16,6 +16,11 @@ type Inquiry = {
   email: string;
   phone: string | null;
   service: string;
+  // Guided job questions (#57); empty on older inquiries and non-cleaning ones.
+  square_feet: number | null;
+  cleaning_type: string | null;
+  frequency: string | null;
+  location: string | null;
   message: string;
   status: "new" | "contacted" | "closed";
   notes: string;
@@ -88,6 +93,30 @@ async function InquiryList({ searchParams }: { searchParams: PageProps<"/admin/i
               <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
                 <dt className="text-gray-600">Interested in</dt>
                 <dd>{inquiry.service}</dd>
+                {inquiry.cleaning_type && (
+                  <>
+                    <dt className="text-gray-600">Type of cleaning</dt>
+                    <dd>{inquiry.cleaning_type}</dd>
+                  </>
+                )}
+                {inquiry.frequency && (
+                  <>
+                    <dt className="text-gray-600">How often</dt>
+                    <dd>{inquiry.frequency}</dd>
+                  </>
+                )}
+                {inquiry.square_feet !== null && (
+                  <>
+                    <dt className="text-gray-600">Square feet</dt>
+                    <dd>{inquiry.square_feet.toLocaleString("en-US")}</dd>
+                  </>
+                )}
+                {inquiry.location && (
+                  <>
+                    <dt className="text-gray-600">Location</dt>
+                    <dd>{inquiry.location}</dd>
+                  </>
+                )}
                 <dt className="text-gray-600">Email</dt>
                 <dd>
                   <a href={`mailto:${inquiry.email}`} className="underline">
