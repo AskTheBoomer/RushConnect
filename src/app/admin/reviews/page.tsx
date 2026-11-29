@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
 import { formatDate, stars } from "../format";
 import { NotOwner } from "../not-owner";
+import { ReviewEditor } from "./review-editor";
 
 export const metadata: Metadata = {
   title: "Reviews | Rush Connect",
@@ -42,14 +43,22 @@ export default function ReviewsPage() {
 async function ReviewQueue() {
   const owner = await getOwner();
 
-  // All reviews, including pending and rejected ones the public can't see (FR-03.2).
-  const { data } = await owner.supabase
+  const { data, error } = await owner.supabase
     .from("reviews")
     .select("*")
     .order("created_at", { ascending: false });
 
-  // Started in getOwner, so it ran at the same time as the queries above.
   if (!(await owner.isAdmin)) return <NotOwner />;
+
+  if (error) {
+    console.error("Reviews loading failed:", error.message);
+
+    return (
+      <p role="alert" className="text-sm text-red-600">
+        Could not load reviews. Please try again.
+      </p>
+    );
+  }
 
   const reviews = (data ?? []) as Review[];
 
@@ -111,19 +120,19 @@ async function ReviewQueue() {
                         {review.owner_response}
                       </p>
                     )}
+
+                    <ReviewEditor
+                      reviewId={review.id}
+                      initialStatus={review.status}
+                      initialResponse={review.owner_response ?? ""}
+                    />
                   </li>
                 ))}
               </ul>
             )}
-
           </section>
         );
       })}
-
-      <p className="text-xs text-gray-500">
-        Review moderation actions, including publishing, rejecting,
-        responding, and deleting reviews, are not available yet.
-      </p>
     </div>
   );
 }
