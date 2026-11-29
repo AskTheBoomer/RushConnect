@@ -37,10 +37,10 @@ export default function SiteHeader() {
   }, [menuOpen]);
 
   const linkClasses =
-    "text-sm font-medium text-[#526074] transition-colors duration-200 hover:text-[#b18d55] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-4";
+    "relative rounded-sm py-2 text-sm font-medium text-[#3d3846] transition-colors duration-200 hover:text-[#70438f] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-[#70438f] after:transition-transform after:duration-200 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70438f] focus-visible:ring-offset-4";
 
   const buttonClasses =
-    "inline-flex items-center justify-center rounded-full bg-[#172b46] px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#263f5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-2";
+    "inline-flex items-center justify-center rounded-full bg-[#70438f] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#593373] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70438f] focus-visible:ring-offset-2";
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e9e4ee] bg-[#fcfbfd]/95 backdrop-blur-md">
@@ -50,7 +50,7 @@ export default function SiteHeader() {
         <a
           href="#home"
           onClick={closeMenu}
-          className="flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-4"
+          className="flex items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70438f] focus-visible:ring-offset-4"
           aria-label="Evelyn Rush Solutions home"
         >
           <BrandLogo />
@@ -94,7 +94,7 @@ export default function SiteHeader() {
           }
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
-          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg border border-[#e8e2d7] text-[#172b46] transition-colors hover:bg-[#f0ece3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-2 md:hidden"
+          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg border border-[#a87bc7]/40 text-[#70438f] transition-colors hover:bg-[#f0e7f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70438f] focus-visible:ring-offset-2 md:hidden"
         >
           <span
             aria-hidden="true"
@@ -124,7 +124,7 @@ export default function SiteHeader() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-[#e8e2d7] bg-[#faf8f3] px-5 py-5 md:hidden"
+          className="border-t border-[#e9e4ee] bg-[#f5f1f8] px-5 py-5 md:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
             {navigationLinks.map((link) => (
@@ -132,7 +132,7 @@ export default function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 onClick={closeMenu}
-                className="rounded-sm py-2 text-sm font-medium text-[#172b46] transition-colors hover:text-[#b18d55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e]"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-[#3d3846] transition-colors hover:bg-[#a87bc7]/10 hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#70438f]"
               >
                 {link.label}
               </a>
