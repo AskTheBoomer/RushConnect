@@ -81,7 +81,7 @@ async function ContentOverview() {
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <SectionHeader title="Business information" action="Edit info" />
+        <SectionHeader title="Business information" />
 
         {business ? (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
@@ -117,7 +117,7 @@ async function ContentOverview() {
       </section>
 
       <section>
-        <SectionHeader title="Services" action="Add service" />
+        <SectionHeader title="Services" />
 
         <ul className="flex flex-col gap-3">
           {((services.data ?? []) as Service[]).map((service, index) => (
@@ -142,7 +142,7 @@ async function ContentOverview() {
       </section>
 
       <section>
-        <SectionHeader title="Page text" action="Edit text" />
+        <SectionHeader title="Page text" />
 
         <ul className="flex flex-col gap-3">
           {((pageText.data ?? []) as PageText[]).map((text) => (
@@ -165,10 +165,7 @@ async function ContentOverview() {
       </section>
 
       <section>
-        <SectionHeader
-          title="Before and after photos"
-          action="Add photos"
-        />
+        <SectionHeader title="Before and after photos" />
 
         <AdminPhotoUpload />
 
@@ -182,23 +179,10 @@ async function ContentOverview() {
   );
 }
 
-function SectionHeader({
-  title,
-  action,
-}: {
-  title: string;
-  action: string;
-}) {
+function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="mb-3 flex items-center justify-between">
+    <div className="mb-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-
-      <button
-        disabled
-        className="rounded border border-gray-300 px-3 py-1 text-sm opacity-50"
-      >
-        {action}
-      </button>
     </div>
   );
 }
