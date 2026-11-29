@@ -95,7 +95,7 @@ async function ContactDetails() {
 
   const { data: info } = await supabase
     .from("business_info")
-    .select("email, instagram_url, service_areas")
+    .select("phone, email, instagram_url, service_areas")
     .eq("id", 1)
     .maybeSingle();
 
@@ -111,6 +111,18 @@ async function ContactDetails() {
 
   return (
     <div className="mt-6 space-y-5 text-sm text-white/70">
+      {/* Public Phone */}
+      {info.phone && (
+        <p>
+          <a
+            href={`tel:${info.phone}`}
+            className="transition-colors hover:text-[#c5a46d]"
+          >
+            {info.phone}
+          </a>
+        </p>
+      )}
+
       {/* Public Email */}
       {info.email && (
         <p>
