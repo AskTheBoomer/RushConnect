@@ -39,7 +39,7 @@ export default function SiteFooter() {
               to your space.
             </p>
 
-            {/* Dynamic Business Contact Information */}
+            {/* Dynamic Business Information */}
             <Suspense fallback={null}>
               <ContactDetails />
             </Suspense>
@@ -86,8 +86,8 @@ export default function SiteFooter() {
   );
 }
 
-// Phone, email, and Instagram come from business_info,
-// allowing the owner to update contact information through the portal.
+// Public business contact information and service areas
+// are retrieved dynamically from the business_info table.
 async function ContactDetails() {
   await connection();
 
@@ -95,7 +95,7 @@ async function ContactDetails() {
 
   const { data: info } = await supabase
     .from("business_info")
-    .select("phone, email, instagram_url")
+    .select("email, instagram_url, service_areas")
     .eq("id", 1)
     .maybeSingle();
 
@@ -107,32 +107,25 @@ async function ContactDetails() {
         .replace(/\/$/, "")
     : "";
 
-  return (
-    <ul className="mt-6 space-y-2 text-sm text-white/70">
-      {info.phone && (
-        <li>
-          <a
-            href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
-            className="transition-colors hover:text-[#c5a46d]"
-          >
-            {info.phone}
-          </a>
-        </li>
-      )}
+  const serviceAreas = info.service_areas ?? [];
 
+  return (
+    <div className="mt-6 space-y-5 text-sm text-white/70">
+      {/* Public Email */}
       {info.email && (
-        <li>
+        <p>
           <a
             href={`mailto:${info.email}`}
             className="transition-colors hover:text-[#c5a46d]"
           >
             {info.email}
           </a>
-        </li>
+        </p>
       )}
 
+      {/* Instagram */}
       {instagramHandle && (
-        <li>
+        <p>
           <a
             href={info.instagram_url}
             target="_blank"
@@ -141,8 +134,26 @@ async function ContactDetails() {
           >
             Instagram: @{instagramHandle}
           </a>
-        </li>
+        </p>
       )}
-    </ul>
+
+      {/* Service Areas */}
+      {serviceAreas.length > 0 && (
+        <section aria-labelledby="footer-service-areas">
+          <h2
+            id="footer-service-areas"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#c5a46d]"
+          >
+            Service Areas
+          </h2>
+
+          <ul className="space-y-1">
+            {serviceAreas.map((area: string) => (
+              <li key={area}>{area}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
