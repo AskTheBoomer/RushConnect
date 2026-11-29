@@ -35,6 +35,29 @@ export default function TurnstileWidget({
   const widgetId = useRef<string | null>(null);
   const [status, setStatus] = useState("");
 
+  // Safely reset the existing Cloudflare widget.
+  const resetWidget = useCallback((message: string) => {
+    const turnstile = window.turnstile;
+    const id = widgetId.current;
+
+    if (!turnstile || !id) {
+      setStatus(message);
+      return;
+    }
+
+    try {
+      turnstile.reset(id);
+      setStatus(message);
+    } catch (error) {
+      console.error("Turnstile: widget reset failed", error);
+
+      setStatus(
+        "Security verification needs to be refreshed. Please try again.",
+      );
+    }
+  }, []);
+
+  // Initialize the Cloudflare widget once the script is ready.
   const render = useCallback(() => {
     if (!siteKey) {
       setStatus("Security verification is temporarily unavailable.");
@@ -50,56 +73,69 @@ export default function TurnstileWidget({
         sitekey: siteKey,
         theme: "light",
 
+        // Verification completed successfully.
         callback: () => {
           setStatus("Security verification completed.");
         },
 
+        // Verification token expired.
         "expired-callback": () => {
-          setStatus("Your security verification expired. Please try again.");
+          setStatus(
+            "Your security verification expired. Please try again.",
+          );
         },
 
+        // Attempt to reset after a verification error.
         "error-callback": () => {
-          setStatus(
+          resetWidget(
             "Security verification encountered a problem. Please try again.",
           );
         },
 
+        // Attempt to reset after a verification timeout.
         "timeout-callback": () => {
-          setStatus(
+          resetWidget(
             "Security verification timed out. Please complete it again.",
           );
         },
       });
     } catch (error) {
       console.error("Turnstile: widget initialization failed", error);
+
       setStatus(
         "Security verification could not be loaded. Please refresh the page.",
       );
     }
-  }, []);
+  }, [resetWidget]);
 
+  // Reset after the server returns a new submission state.
   useEffect(() => {
-    if (!widgetId.current || !window.turnstile) return;
-
-    try {
-      window.turnstile.reset(widgetId.current);
-      setStatus("Please complete the security verification again.");
-    } catch (error) {
-      console.error("Turnstile: widget reset failed", error);
-      setStatus("Security verification needs to be refreshed.");
+    if (!window.turnstile || !widgetId.current) {
+      return;
     }
-  }, [resetKey]);
 
+    resetWidget("Please complete the security verification again.");
+  }, [resetKey, resetWidget]);
+
+  // Remove the widget when the component unmounts.
   useEffect(
     () => () => {
-      if (widgetId.current) {
-        window.turnstile?.remove(widgetId.current);
+      const id = widgetId.current;
+
+      if (id && window.turnstile) {
+        try {
+          window.turnstile.remove(id);
+        } catch (error) {
+          console.error("Turnstile: widget cleanup failed", error);
+        }
+
         widgetId.current = null;
       }
     },
     [],
   );
 
+  // Handle a missing public site key.
   if (!siteKey) {
     return (
       <p role="status" className="text-sm text-red-700">

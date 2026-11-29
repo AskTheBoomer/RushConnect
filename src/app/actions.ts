@@ -70,8 +70,8 @@ export async function submitInquiry(
     const ip = await visitorIp();
 
     // 1. Rate limit: 3 submissions per 10 minutes per visitor.
-    // If the rate-limit service fails, preserve the existing
-    // fail-open behavior. Turnstile verification still applies.
+    // Fail closed if the rate-limit service fails or returns
+    // an unexpected result.
     try {
       const { data: allowed, error: limitError } = await supabase.rpc(
         "allow_submission",
@@ -83,7 +83,15 @@ export async function submitInquiry(
 
       if (limitError) {
         console.error("Rate limit check failed:", limitError.message);
-      } else if (allowed === false) {
+
+        return {
+          success: false,
+          message: SUBMISSION_ERROR,
+          values,
+        };
+      }
+
+      if (allowed === false) {
         return {
           success: false,
           message:
@@ -91,8 +99,24 @@ export async function submitInquiry(
           values,
         };
       }
+
+      if (allowed !== true) {
+        console.error("Rate limit check returned an unexpected result.");
+
+        return {
+          success: false,
+          message: SUBMISSION_ERROR,
+          values,
+        };
+      }
     } catch (error) {
       console.error("Rate limit check threw an unexpected error:", error);
+
+      return {
+        success: false,
+        message: SUBMISSION_ERROR,
+        values,
+      };
     }
 
     // 2. Cloudflare Turnstile bot verification.
