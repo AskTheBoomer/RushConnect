@@ -5,9 +5,25 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { sendInquiryEmail } from "@/lib/inquiry-email";
+import {
+  CLEANING_SERVICE,
+  CLEANING_TYPES,
+  FREQUENCIES,
+  SQUARE_FEET_MAX,
+  SQUARE_FEET_MIN,
+} from "@/lib/inquiry-options";
 import { verifyTurnstile } from "@/lib/turnstile";
 
-export type InquiryField = "name" | "email" | "phone" | "service" | "message";
+export type InquiryField =
+  | "service"
+  | "square_feet"
+  | "cleaning_type"
+  | "frequency"
+  | "location"
+  | "message"
+  | "name"
+  | "email"
+  | "phone";
 
 export type InquiryState = {
   success: boolean;
@@ -36,8 +52,14 @@ export async function submitInquiry(
     email: text("email").toLowerCase(),
     phone: text("phone"),
     service: text("service") || "General inquiry",
+    square_feet: text("square_feet"),
+    cleaning_type: text("cleaning_type"),
+    frequency: text("frequency"),
+    location: text("location"),
     message: text("message"),
   };
+  // The cleaning questions only apply when the customer chose Cleaning (#57).
+  const isCleaning = values.service === CLEANING_SERVICE;
 
   const supabase = await createClient();
   const ip = await visitorIp();
@@ -82,6 +104,28 @@ export async function submitInquiry(
   if (!(await isKnownSubject(supabase, values.service)))
     errors.service = "Please choose one of the options in the list.";
 
+  // Guided job questions (#57).
+  const squareFeet = Number(values.square_feet);
+  if (isCleaning) {
+    if (!values.square_feet) errors.square_feet = "Please enter the approximate square footage.";
+    else if (
+      !Number.isInteger(squareFeet) ||
+      squareFeet < SQUARE_FEET_MIN ||
+      squareFeet > SQUARE_FEET_MAX
+    )
+      errors.square_feet = `Please enter a whole number between ${SQUARE_FEET_MIN} and ${SQUARE_FEET_MAX.toLocaleString("en-US")}.`;
+
+    if (!(CLEANING_TYPES as readonly string[]).includes(values.cleaning_type))
+      errors.cleaning_type = "Please choose a type of cleaning.";
+
+    if (!(FREQUENCIES as readonly string[]).includes(values.frequency))
+      errors.frequency = "Please choose how often you need cleaning.";
+  }
+
+  if (!values.location) errors.location = "Please enter the city or ZIP code of the home.";
+  else if (values.location.length > 100)
+    errors.location = "Please keep the city or ZIP code under 100 characters.";
+
   if (!values.message) errors.message = "Please enter a message.";
   else if (values.message.length > 5000)
     errors.message = "Please keep your message under 5,000 characters.";
@@ -101,6 +145,10 @@ export async function submitInquiry(
     email: values.email,
     phone: values.phone || null,
     service: values.service,
+    square_feet: isCleaning ? squareFeet : null,
+    cleaning_type: isCleaning ? values.cleaning_type : null,
+    frequency: isCleaning ? values.frequency : null,
+    location: values.location,
     message: values.message,
   });
   if (error) {
@@ -114,7 +162,14 @@ export async function submitInquiry(
 
   // 5. Email Evelyn after the response is sent, so the customer isn't kept
   //    waiting and an email problem can't undo the saved inquiry (NFR-07).
-  after(() => sendInquiryEmail(values));
+  after(() =>
+    sendInquiryEmail({
+      ...values,
+      square_feet: isCleaning ? values.square_feet : "",
+      cleaning_type: isCleaning ? values.cleaning_type : "",
+      frequency: isCleaning ? values.frequency : "",
+    }),
+  );
 
   return {
     success: true,
