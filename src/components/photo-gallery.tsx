@@ -15,9 +15,11 @@ export default async function PhotoGallery() {
 
   const supabase = await createClient();
 
-  const { data: photos, error } = await supabase
+    const { data: photos, error } = await supabase
     .from("photos")
     .select("id, title, service, before_path, after_path")
+    .not("before_path", "is", null)
+    .not("after_path", "is", null)
     .order("sort_order", { ascending: true });
 
   if (error) {
