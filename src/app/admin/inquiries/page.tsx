@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
 import { daysAgo, formatDate } from "../format";
 import { NotOwner } from "../not-owner";
+import { InquiryEditor } from "./inquiry-editor";
 
 export const metadata: Metadata = {
   title: "Inquiries | Rush Connect",
@@ -17,14 +18,13 @@ type Inquiry = {
   email: string;
   phone: string | null;
   service: string;
-  // Guided job questions (#57); empty on older inquiries and non-cleaning ones.
   square_feet: number | null;
   cleaning_type: string | null;
   frequency: string | null;
   location: string | null;
   message: string;
   status: "new" | "contacted" | "closed";
-  notes: string;
+  notes: string | null;
   created_at: string;
 };
 
@@ -56,23 +56,28 @@ async function InquiryList({
     ? (requested as Filter)
     : "all";
 
-  // Newest first (FR-04.3). Only the owner can read this table.
-  const { data } = await owner.supabase
+  const { data, error } = await owner.supabase
     .from("inquiries")
     .select("*")
     .order("created_at", { ascending: false });
 
-  // Started in getOwner, so it ran at the same time as the queries above.
   if (!(await owner.isAdmin)) return <NotOwner />;
 
+  if (error) {
+    return <p>Unable to load inquiries. Please try again.</p>;
+  }
+
   const all = (data ?? []) as Inquiry[];
+
   const inquiries =
     filter === "all"
       ? all
       : all.filter((inquiry) => inquiry.status === filter);
 
   const countFor = (f: Filter) =>
-    f === "all" ? all.length : all.filter((i) => i.status === f).length;
+    f === "all"
+      ? all.length
+      : all.filter((inquiry) => inquiry.status === f).length;
 
   return (
     <>
@@ -84,7 +89,9 @@ async function InquiryList({
           <Link
             key={f}
             href={
-              f === "all" ? "/admin/inquiries" : `/admin/inquiries?status=${f}`
+              f === "all"
+                ? "/admin/inquiries"
+                : `/admin/inquiries?status=${f}`
             }
             aria-current={f === filter ? "page" : undefined}
             className={`rounded border px-3 py-1 capitalize ${
@@ -100,7 +107,9 @@ async function InquiryList({
 
       {inquiries.length === 0 ? (
         <p>
-          {filter === "all" ? "No inquiries yet." : `No ${filter} inquiries.`}
+          {filter === "all"
+            ? "No inquiries yet."
+            : `No ${filter} inquiries.`}
         </p>
       ) : (
         <ul className="flex flex-col gap-4">
@@ -155,7 +164,10 @@ async function InquiryList({
 
                 <dt className="text-gray-600">Email</dt>
                 <dd>
-                  <a href={`mailto:${inquiry.email}`} className="underline">
+                  <a
+                    href={`mailto:${inquiry.email}`}
+                    className="underline"
+                  >
                     {inquiry.email}
                   </a>
                 </dd>
@@ -179,16 +191,11 @@ async function InquiryList({
                 {inquiry.message}
               </p>
 
-              {inquiry.notes && (
-                <p className="mt-2 text-sm">
-                  <span className="font-semibold">Your notes:</span>{" "}
-                  {inquiry.notes}
-                </p>
-              )}
-
-              <p className="mt-3 text-xs text-gray-500">
-                Inquiry status updates and notes are not available yet.
-              </p>
+              <InquiryEditor
+                inquiryId={inquiry.id}
+                initialStatus={inquiry.status}
+                initialNotes={inquiry.notes ?? ""}
+              />
             </li>
           ))}
         </ul>
