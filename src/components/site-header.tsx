@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BrandLogo from "@/components/brand-logo";
 
 const navigationLinks = [
@@ -14,18 +14,21 @@ const navigationLinks = [
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   function closeMenu() {
     setMenuOpen(false);
   }
 
   // Close the mobile menu when Escape is pressed.
+  // Return keyboard focus to the menu button.
   useEffect(() => {
     if (!menuOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        closeMenu();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     }
 
@@ -36,8 +39,25 @@ export default function SiteHeader() {
     };
   }, [menuOpen]);
 
+  // Close the mobile menu when switching to desktop width.
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+
+    function handleResize(event: MediaQueryListEvent) {
+      if (event.matches) {
+        setMenuOpen(false);
+      }
+    }
+
+    desktopQuery.addEventListener("change", handleResize);
+
+    return () => {
+      desktopQuery.removeEventListener("change", handleResize);
+    };
+  }, []);
+
   const linkClasses =
-    "text-sm font-medium text-[#526074] transition-colors duration-200 hover:text-[#b18d55] rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-4";
+    "rounded-sm text-sm font-medium text-[#526074] transition-colors duration-200 hover:text-[#b18d55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-4";
 
   const buttonClasses =
     "inline-flex items-center justify-center rounded-full bg-[#172b46] px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#263f5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-2";
@@ -85,6 +105,7 @@ export default function SiteHeader() {
 
         {/* Mobile Menu Button */}
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-label={
@@ -120,34 +141,33 @@ export default function SiteHeader() {
       </div>
 
       {/* Mobile Navigation */}
-      {menuOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label="Mobile navigation"
-          className="border-t border-[#e8e2d7] bg-[#faf8f3] px-5 py-5 md:hidden"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-4">
-            {navigationLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={closeMenu}
-                className="rounded-sm py-2 text-sm font-medium text-[#172b46] transition-colors hover:text-[#b18d55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e]"
-              >
-                {link.label}
-              </a>
-            ))}
-
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        hidden={!menuOpen}
+        className="border-t border-[#e8e2d7] bg-[#faf8f3] px-5 py-5 md:hidden"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col gap-4">
+          {navigationLinks.map((link) => (
             <a
-              href="#contact"
+              key={link.href}
+              href={link.href}
               onClick={closeMenu}
-              className={`mt-2 w-full ${buttonClasses}`}
+              className="rounded-sm py-2 text-sm font-medium text-[#172b46] transition-colors hover:text-[#b18d55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e]"
             >
-              Get in Touch
+              {link.label}
             </a>
-          </div>
-        </nav>
-      )}
+          ))}
+
+          <a
+            href="#contact"
+            onClick={closeMenu}
+            className={`mt-2 w-full ${buttonClasses}`}
+          >
+            Get in Touch
+          </a>
+        </div>
+      </nav>
     </header>
   );
 }
