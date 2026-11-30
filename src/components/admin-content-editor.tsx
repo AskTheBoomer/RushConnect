@@ -46,6 +46,59 @@ type Props = {
 
 type SaveAction = (formData: FormData) => Promise<SaveResult>;
 
+type SaveButtonProps = {
+  section: string;
+  pendingKeys: ReadonlySet<string>;
+  messages: Record<string, SaveResult | undefined>;
+};
+
+const inputClass =
+  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
+
+const textareaClass =
+  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
+
+function FieldLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="mb-1 block text-sm font-medium text-gray-700">
+      {children}
+    </span>
+  );
+}
+
+function SaveButton({
+  section,
+  pendingKeys,
+  messages,
+}: SaveButtonProps) {
+  const isPending = pendingKeys.has(section);
+  const result = messages[section];
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button
+        type="submit"
+        disabled={isPending}
+        className="rounded bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {isPending ? "Saving..." : "Save changes"}
+      </button>
+
+      {result && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`text-sm ${
+            result.success ? "text-green-700" : "text-red-700"
+          }`}
+        >
+          {result.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function AdminContentEditor({
   business,
   services,
@@ -104,49 +157,6 @@ export default function AdminContentEditor({
       });
     }
   }
-
-  function SaveButton({ section }: { section: string }) {
-    const isPending = pendingKeys.has(section);
-    const result = messages[section];
-
-    return (
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="rounded bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isPending ? "Saving..." : "Save changes"}
-        </button>
-
-        {result && (
-          <p
-            role="status"
-            aria-live="polite"
-            className={`text-sm ${
-              result.success ? "text-green-700" : "text-red-700"
-            }`}
-          >
-            {result.message}
-          </p>
-        )}
-      </div>
-    );
-  }
-
-  function FieldLabel({ children }: { children: ReactNode }) {
-    return (
-      <span className="mb-1 block text-sm font-medium text-gray-700">
-        {children}
-      </span>
-    );
-  }
-
-  const inputClass =
-    "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
-
-  const textareaClass =
-    "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
 
   function getPageBody(page: string, section: string) {
     return (
@@ -253,7 +263,11 @@ export default function AdminContentEditor({
             </p>
           </div>
 
-          <SaveButton section="business" />
+          <SaveButton
+            section="business"
+            pendingKeys={pendingKeys}
+            messages={messages}
+          />
         </form>
       </section>
 
@@ -286,7 +300,11 @@ export default function AdminContentEditor({
             placeholder="Enter your homepage introduction."
           />
 
-          <SaveButton section="home-intro" />
+          <SaveButton
+            section="home-intro"
+            pendingKeys={pendingKeys}
+            messages={messages}
+          />
         </form>
       </section>
 
@@ -320,7 +338,11 @@ export default function AdminContentEditor({
             placeholder="Tell visitors about the business."
           />
 
-          <SaveButton section="about-story" />
+          <SaveButton
+            section="about-story"
+            pendingKeys={pendingKeys}
+            messages={messages}
+          />
         </form>
 
         <div className="border-t border-gray-200 pt-5">
@@ -343,7 +365,11 @@ export default function AdminContentEditor({
               placeholder="Describe the values behind the business."
             />
 
-            <SaveButton section="about-values" />
+            <SaveButton
+              section="about-values"
+              pendingKeys={pendingKeys}
+              messages={messages}
+            />
           </form>
         </div>
       </section>
@@ -416,7 +442,11 @@ export default function AdminContentEditor({
                     </div>
                   )}
 
-                  <SaveButton section={section} />
+                  <SaveButton
+                    section={section}
+                    pendingKeys={pendingKeys}
+                    messages={messages}
+                  />
                 </form>
               );
             })}
