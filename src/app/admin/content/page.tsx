@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
 import AdminPhotoUpload from "@/components/admin-photo-upload";
 import AdminPhotoList from "@/components/admin-photo-list";
-import { formatDate } from "../format";
+import AdminContentEditor from "@/components/admin-content-editor";
 import { NotOwner } from "../not-owner";
 
 export const metadata: Metadata = {
@@ -52,7 +52,7 @@ export default function ContentPage() {
         Website content
       </h1>
 
-      <Suspense fallback={<p>Loading...</p>}>
+      <Suspense fallback={<p>Loading website content...</p>}>
         <ContentOverview />
       </Suspense>
     </>
@@ -61,128 +61,111 @@ export default function ContentPage() {
 
 async function ContentOverview() {
   const owner = await getOwner();
+
+  // Verify administrator access before querying website content.
+  const isAdmin = await owner.isAdmin;
+
+  if (!isAdmin) {
+    return <NotOwner />;
+  }
+
   const { supabase } = owner;
 
+  // Retrieve all website content after authorization succeeds.
   const [info, services, pageText, photos] = await Promise.all([
-    supabase.from("business_info").select("*").single(),
-    supabase.from("services").select("*").order("sort_order"),
+    supabase
+      .from("business_info")
+      .select("*")
+      .eq("id", 1)
+      .single(),
+
+    supabase
+      .from("services")
+      .select("*")
+      .order("sort_order"),
+
     supabase
       .from("page_content")
       .select("*")
       .order("page")
       .order("sort_order"),
-    supabase.from("photos").select("*").order("sort_order"),
+
+    supabase
+      .from("photos")
+      .select("*")
+      .order("sort_order"),
   ]);
 
-  if (!(await owner.isAdmin)) return <NotOwner />;
+  // Report database errors rather than silently displaying incomplete content.
+  const databaseErrors = [
+    info.error
+      ? `Business information: ${info.error.message}`
+      : null,
+    services.error
+      ? `Services: ${services.error.message}`
+      : null,
+    pageText.error
+      ? `Page content: ${pageText.error.message}`
+      : null,
+    photos.error
+      ? `Photos: ${photos.error.message}`
+      : null,
+  ].filter((error): error is string => error !== null);
 
-  const business = info.data as BusinessInfo | null;
+  if (databaseErrors.length > 0) {
+    console.error(
+      "Admin content loading failed:",
+      databaseErrors,
+    );
+
+    return (
+      <section
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 p-5"
+      >
+        <h2 className="font-semibold text-red-800">
+          Unable to load website content
+        </h2>
+
+        <p className="mt-2 text-sm text-red-700">
+          Something went wrong while retrieving website content.
+          Please refresh the page. If the problem continues,
+          contact your administrator.
+        </p>
+      </section>
+    );
+  }
+
+  const business = info.data as BusinessInfo;
+  const serviceList = (services.data ?? []) as Service[];
+  const pageTextList = (pageText.data ?? []) as PageText[];
+  const photoList = (photos.data ?? []) as Photo[];
 
   return (
     <div className="flex flex-col gap-8">
-      <section>
-        <SectionHeader title="Business information" />
+      {/* BUSINESS, HOME, ABOUT, AND SERVICE EDITORS */}
 
-        {business ? (
-          <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-gray-600">Name</dt>
-            <dd>{business.name}</dd>
+      <AdminContentEditor
+        business={business}
+        services={serviceList}
+        pageText={pageTextList}
+      />
 
-            <dt className="text-gray-600">Tagline</dt>
-            <dd>{business.tagline}</dd>
-
-            <dt className="text-gray-600">Phone</dt>
-            <dd>{business.phone}</dd>
-
-            <dt className="text-gray-600">Email</dt>
-            <dd>{business.email}</dd>
-
-            <dt className="text-gray-600">Hours</dt>
-            <dd>{business.hours}</dd>
-
-            <dt className="text-gray-600">Service areas</dt>
-            <dd>{business.service_areas.join(", ")}</dd>
-
-            <dt className="text-gray-600">Instagram</dt>
-            <dd>{business.instagram_url || "Not set"}</dd>
-
-            <dt className="text-gray-600">Last updated</dt>
-            <dd>{formatDate(business.updated_at)}</dd>
-          </dl>
-        ) : (
-          <p className="text-sm text-gray-600">
-            No business information yet.
-          </p>
-        )}
-      </section>
+      {/* BEFORE AND AFTER PHOTO MANAGEMENT */}
 
       <section>
-        <SectionHeader title="Services" />
-
-        <ul className="flex flex-col gap-3">
-          {((services.data ?? []) as Service[]).map((service, index) => (
-            <li
-              key={service.id}
-              className="rounded border border-gray-200 p-4"
-            >
-              <p className="font-semibold">
-                {index + 1}. {service.name}
-              </p>
-
-              <p className="text-sm">{service.description}</p>
-
-              <ul className="mt-1 list-disc pl-5 text-sm text-gray-600">
-                {service.highlights.map((highlight) => (
-                  <li key={highlight}>{highlight}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section>
-        <SectionHeader title="Page text" />
-
-        <ul className="flex flex-col gap-3">
-          {((pageText.data ?? []) as PageText[]).map((text) => (
-            <li
-              key={`${text.page}-${text.section}`}
-              className="rounded border border-gray-200 p-4"
-            >
-              <p className="text-sm font-semibold capitalize">
-                {text.page} page · {text.section}
-              </p>
-
-              <p className="text-sm">{text.body}</p>
-
-              <p className="mt-1 text-xs text-gray-600">
-                Last updated {formatDate(text.updated_at)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section>
-        <SectionHeader title="Before and after photos" />
+        <div className="mb-3">
+          <h2 className="text-lg font-semibold">
+            Before and after photos
+          </h2>
+        </div>
 
         <AdminPhotoUpload />
 
         <div className="mt-4">
-          <AdminPhotoList
-            initialPhotos={(photos.data ?? []) as Photo[]}
-          />
+          <AdminPhotoList initialPhotos={photoList} />
         </div>
       </section>
-    </div>
-  );
-}
-
-function SectionHeader({ title }: { title: string }) {
-  return (
-    <div className="mb-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
     </div>
   );
 }
