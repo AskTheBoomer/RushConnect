@@ -1,7 +1,10 @@
 
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ReviewsSection() {
+  await connection();
+
   const supabase = await createClient();
 
   const { data: reviews, error } = await supabase
@@ -17,10 +20,8 @@ export default async function ReviewsSection() {
       className="bg-[#f8e9e7] py-12"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-
         {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
-
           {/* Teal heading accents */}
           <div className="mb-3 flex items-center justify-center gap-4">
             <span
@@ -43,7 +44,7 @@ export default async function ReviewsSection() {
             aria-hidden="true"
             className="mb-3 text-xl tracking-[0.3em] text-[#9dd3cb]"
           >
-            ★★★★★
+            {"\u2605\u2605\u2605\u2605\u2605"}
           </div>
 
           {/* Main headline */}
@@ -77,7 +78,6 @@ export default async function ReviewsSection() {
             </p>
           </div>
         ) : reviews && reviews.length > 0 ? (
-
           /* Published customer reviews */
           <div className="mt-7 grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {reviews.map((review, index) => {
@@ -91,7 +91,6 @@ export default async function ReviewsSection() {
                   key={`${review.name}-${index}`}
                   className="flex flex-col rounded-2xl border border-[#ead9d7] bg-white p-5 shadow-[0_6px_20px_rgba(29,27,34,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
-
                   {/* Star rating */}
                   <div
                     role="img"
@@ -100,7 +99,7 @@ export default async function ReviewsSection() {
                   >
                     {Array.from({ length: 5 }, (_, starIndex) => (
                       <span key={starIndex} aria-hidden="true">
-                        {starIndex < rating ? "★" : "☆"}
+                        {starIndex < rating ? "\u2605" : "\u2606"}
                       </span>
                     ))}
                   </div>
@@ -110,7 +109,7 @@ export default async function ReviewsSection() {
                     aria-hidden="true"
                     className="mt-3 h-8 font-serif text-5xl leading-none text-[#a87bc7]"
                   >
-                    “
+                    {"\u201C"}
                   </div>
 
                   {/* Customer comment */}
@@ -148,14 +147,13 @@ export default async function ReviewsSection() {
             })}
           </div>
         ) : (
-
           /* Empty reviews state */
           <div className="mx-auto mt-7 max-w-2xl rounded-2xl border border-[#ead9d7] bg-white px-6 py-8 text-center shadow-sm">
             <div
               className="text-2xl tracking-wider text-[#9dd3cb]"
               aria-hidden="true"
             >
-              ★★★★★
+              {"\u2605\u2605\u2605\u2605\u2605"}
             </div>
 
             <h3 className="mt-4 font-display text-xl font-semibold text-[#1d1b22]">
@@ -172,4 +170,3 @@ export default async function ReviewsSection() {
     </section>
   );
 }
-

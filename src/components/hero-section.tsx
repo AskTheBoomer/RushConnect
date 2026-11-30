@@ -18,7 +18,7 @@ export default function HeroSection() {
     aria-hidden="true"
     className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f5f1f8]/95 via-[#f5f1f8]/50 to-transparent"
   />
-  
+
 
       {/* Main hero content */}
       <div className="relative z-10 mx-auto grid min-h-[620px] max-w-7xl items-center gap-12 px-5 pb-36 pt-20 sm:px-8 lg:grid-cols-2 lg:px-12 lg:pb-40 lg:pt-28">
@@ -90,7 +90,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-     
+
       {/* Soft decorative branding waves */}
       <div
         aria-hidden="true"

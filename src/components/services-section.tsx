@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 
 const services = [
@@ -20,7 +19,7 @@ const services = [
     headingText: "#1d1b22",
     buttonColor: "#9dd3cb",
     description:
-      "Not sure where or how to begin? I bring strong organizational skills and an efficient, motivating approach to every project. I have experience with clean-outs and the removal of household, garage, and storage items. I can help you sort through belongings, decide what to keep, donate, purge, or store creating a more organized and functional space.",
+      "Not sure where or how to begin? I bring strong organizational skills and an efficient, motivating approach to every project. I have experience with clean-outs and the removal of household, garage, and storage items. I can help you sort through belongings, decide what to keep, donate, purge, or store, creating a more organized and functional space.",
   },
   {
     name: "Laundry and Ironing",
@@ -52,7 +51,6 @@ export default function ServicesSection() {
       className="bg-white py-12"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-
         {/* Section heading */}
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-3 flex items-center justify-center gap-4">
@@ -94,7 +92,6 @@ export default function ServicesSection() {
               key={service.name}
               className="group flex flex-col overflow-hidden rounded-2xl border border-[#e9e4ee] bg-white shadow-[0_6px_20px_rgba(29,27,34,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
-
               {/* Service photograph */}
               <div className="relative aspect-[2/1] w-full overflow-hidden xl:aspect-[2.4/1]">
                 <Image
