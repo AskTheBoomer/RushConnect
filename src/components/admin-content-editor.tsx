@@ -19,6 +19,7 @@ type BusinessInfo = {
   phone: string;
   email: string;
   hours: string;
+  service_location_note: string;
   service_areas: string[];
   instagram_url: string;
   updated_at: string;
@@ -235,6 +236,22 @@ export default function AdminContentEditor({
               defaultValue={business?.hours ?? ""}
               maxLength={300}
             />
+          </div>
+
+          <div>
+            <FieldLabel>Service location note</FieldLabel>
+            <textarea
+              className={textareaClass}
+              name="service_location_note"
+              rows={3}
+              maxLength={300}
+              defaultValue={business?.service_location_note ?? ""}
+              placeholder="Mobile service — I travel to customers' homes."
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Explain where services are provided. Do not enter a physical
+              office address.
+            </p>
           </div>
 
           <div>

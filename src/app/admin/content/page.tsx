@@ -18,6 +18,7 @@ type BusinessInfo = {
   phone: string;
   email: string;
   hours: string;
+  service_location_note: string;
   service_areas: string[];
   instagram_url: string;
   updated_at: string;
