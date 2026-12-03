@@ -1,5 +1,68 @@
 
+import { Suspense, cache } from "react";
+import { connection } from "next/server";
 import BrandLogo from "@/components/brand-logo";
+import { createClient } from "@/lib/supabase/server";
+
+// Shown while the saved text loads, and if it is empty or can't be read,
+// so the homepage is never blank.
+const DEFAULT_TEXT = {
+  intro:
+    "Evelyn Rush Solutions is here to give your home or business the refined look you have been longing for.",
+  name: "Evelyn Rush Solutions",
+  tagline: "The Elements of Speed",
+};
+
+type HeroField = keyof typeof DEFAULT_TEXT;
+
+// The home intro, business name, and tagline the owner saves in the
+// Admin Portal (Content page). Loaded once per request for all three spots.
+const getHeroText = cache(async (): Promise<Record<HeroField, string>> => {
+  await connection();
+
+  const supabase = await createClient();
+
+  const [info, intro] = await Promise.all([
+    supabase
+      .from("business_info")
+      .select("name, tagline")
+      .eq("id", 1)
+      .maybeSingle(),
+    supabase
+      .from("page_content")
+      .select("body")
+      .eq("page", "home")
+      .eq("section", "intro")
+      .maybeSingle(),
+  ]);
+
+  if (info.error) {
+    console.error("Hero business information loading failed:", info.error);
+  }
+
+  if (intro.error) {
+    console.error("Hero intro loading failed:", intro.error);
+  }
+
+  return {
+    intro: intro.data?.body?.trim() || DEFAULT_TEXT.intro,
+    name: info.data?.name?.trim() || DEFAULT_TEXT.name,
+    tagline: info.data?.tagline?.trim() || DEFAULT_TEXT.tagline,
+  };
+});
+
+async function SavedText({ field }: { field: HeroField }) {
+  const text = await getHeroText();
+  return text[field];
+}
+
+function HeroText({ field }: { field: HeroField }) {
+  return (
+    <Suspense fallback={DEFAULT_TEXT[field]}>
+      <SavedText field={field} />
+    </Suspense>
+  );
+}
 
 export default function HeroSection() {
   return (
@@ -43,8 +106,7 @@ export default function HeroSection() {
           </h1>
 
           <p className="mt-7 max-w-lg text-base leading-8 text-[#5f5a66] sm:text-lg">
-            Evelyn Rush Solutions is here to give your home or business the
-            refined look you have been longing for.
+            <HeroText field="intro" />
           </p>
 
           {/* Action buttons */}
@@ -81,11 +143,11 @@ export default function HeroSection() {
           <BrandLogo size="lg" />
 
           <p className="mt-8 font-script text-3xl text-[#1d1b22] sm:text-5xl lg:text-4xl xl:text-5xl">
-            The Elements of Speed
+            <HeroText field="tagline" />
           </p>
 
           <p className="mt-6 font-display text-sm uppercase tracking-[0.22em] text-[#5f5a66]">
-            Evelyn Rush Solutions
+            <HeroText field="name" />
           </p>
         </div>
       </div>
