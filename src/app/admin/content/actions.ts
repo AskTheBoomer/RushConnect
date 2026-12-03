@@ -33,6 +33,10 @@ export async function saveBusinessInfo(
   const phone = getText(formData, "phone");
   const email = getText(formData, "email");
   const hours = getText(formData, "hours");
+  const serviceLocationNote = getText(
+    formData,
+    "service_location_note",
+  );
   const instagramUrl = getText(formData, "instagram_url");
   const serviceAreasText = getText(formData, "service_areas");
 
@@ -43,6 +47,7 @@ export async function saveBusinessInfo(
     phone.length > 30 ||
     email.length > 254 ||
     hours.length > 300 ||
+    serviceLocationNote.length > 300 ||
     instagramUrl.length > 500
   ) {
     return {
@@ -83,6 +88,13 @@ export async function saveBusinessInfo(
     };
   }
 
+  if (serviceAreas.length > 30) {
+    return {
+      success: false,
+      message: "Please enter no more than 30 service areas.",
+    };
+  }
+
   const owner = await getOwner();
 
   if (!(await owner.isAdmin)) {
@@ -100,6 +112,7 @@ export async function saveBusinessInfo(
       phone,
       email,
       hours,
+      service_location_note: serviceLocationNote,
       instagram_url: instagramUrl,
       service_areas: serviceAreas,
       updated_at: new Date().toISOString(),

@@ -39,7 +39,7 @@ export default function SiteHeader() {
     };
   }, [menuOpen]);
 
-  // Close the mobile menu when switching to desktop width.
+  // Close the mobile menu when switching to desktop width (1024px).
   useEffect(() => {
     const desktopQuery = window.matchMedia("(min-width: 1024px)");
 
@@ -65,7 +65,6 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-[#e9e4ee] bg-[#fcfbfd]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 lg:px-12">
-
         {/* Brand */}
         <a
           href="#home"

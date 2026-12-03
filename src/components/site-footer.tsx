@@ -16,7 +16,7 @@ export default function SiteFooter() {
     <footer className="bg-[#36343b] text-white">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
         {/* Main Footer Content */}
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr] lg:gap-16">
           {/* Brand Information */}
           <div>
             <a
@@ -61,10 +61,10 @@ export default function SiteFooter() {
             </nav>
           </div>
 
-          {/* Dynamic Business Contact Information */}
+          {/* Dynamic Business Information */}
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]">
-              Get in Touch
+              Business Information
             </h2>
 
             <Suspense fallback={null}>
@@ -91,18 +91,25 @@ export default function SiteFooter() {
   );
 }
 
-// Public contact information and service areas are retrieved
-// dynamically from the business_info table.
+// Retrieve public business contact information, hours,
+// service location, and service areas from Supabase.
 async function ContactDetails() {
   await connection();
 
   const supabase = await createClient();
 
-  const { data: info } = await supabase
+  const { data: info, error } = await supabase
     .from("business_info")
-    .select("phone, email, instagram_url, service_areas")
+    .select(
+      "phone, email, hours, service_location_note, instagram_url, service_areas",
+    )
     .eq("id", 1)
     .maybeSingle();
+
+  if (error) {
+    console.error("Footer business information loading failed:", error);
+    return null;
+  }
 
   if (!info) return null;
 
@@ -115,43 +122,33 @@ async function ContactDetails() {
   const serviceAreas = info.service_areas ?? [];
 
   return (
-    <div className="mt-6 space-y-5 text-sm text-[#dedbe2]">
-      {/* Phone */}
-      {info.phone && (
-        <p>
-          <a
-            href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
-            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
+    <div className="mt-6 space-y-6 text-sm text-[#dedbe2]">
+      {/* Business Hours */}
+      {info.hours && (
+        <section aria-labelledby="footer-business-hours">
+          <h3
+            id="footer-business-hours"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
           >
-            {info.phone}
-          </a>
-        </p>
+            Business Hours
+          </h3>
+
+          <p className="leading-6">{info.hours}</p>
+        </section>
       )}
 
-      {/* Email */}
-      {info.email && (
-        <p>
-          <a
-            href={`mailto:${info.email}`}
-            className="break-words transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
+      {/* Service Location */}
+      {info.service_location_note && (
+        <section aria-labelledby="footer-service-location">
+          <h3
+            id="footer-service-location"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
           >
-            {info.email}
-          </a>
-        </p>
-      )}
+            Where I Work
+          </h3>
 
-      {/* Instagram */}
-      {instagramHandle && (
-        <p>
-          <a
-            href={info.instagram_url!}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
-          >
-            @{instagramHandle}
-          </a>
-        </p>
+          <p className="leading-6">{info.service_location_note}</p>
+        </section>
       )}
 
       {/* Service Areas */}
@@ -169,6 +166,44 @@ async function ContactDetails() {
               <li key={area}>{area}</li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {/* Phone */}
+      {info.phone && (
+        <section aria-label="Phone">
+          <a
+            href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
+            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
+          >
+            {info.phone}
+          </a>
+        </section>
+      )}
+
+      {/* Email */}
+      {info.email && (
+        <section aria-label="Email">
+          <a
+            href={`mailto:${info.email}`}
+            className="break-words transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
+          >
+            {info.email}
+          </a>
+        </section>
+      )}
+
+      {/* Instagram */}
+      {instagramHandle && info.instagram_url && (
+        <section aria-label="Instagram">
+          <a
+            href={info.instagram_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
+          >
+            Instagram: @{instagramHandle}
+          </a>
         </section>
       )}
     </div>
