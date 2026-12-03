@@ -16,7 +16,7 @@ export default function SiteFooter() {
     <footer className="bg-[#36343b] text-white">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
         {/* Main Footer Content */}
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr] lg:gap-16">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.1fr_0.6fr_1.8fr] lg:gap-12">
           {/* Brand Information */}
           <div>
             <a
@@ -47,7 +47,7 @@ export default function SiteFooter() {
 
             <nav
               aria-label="Footer navigation"
-              className="mt-6 grid grid-cols-2 gap-x-8 gap-y-5"
+              className="mt-6 flex flex-col gap-y-5"
             >
               {footerLinks.map((link) => (
                 <a
@@ -122,7 +122,7 @@ async function ContactDetails() {
   const serviceAreas = info.service_areas ?? [];
 
   return (
-    <div className="mt-6 space-y-6 text-sm text-[#dedbe2]">
+    <div className="mt-6 grid gap-x-8 gap-y-6 text-sm text-[#dedbe2] sm:grid-cols-2">
       {/* Business Hours */}
       {info.hours && (
         <section aria-labelledby="footer-business-hours">
@@ -151,6 +151,60 @@ async function ContactDetails() {
         </section>
       )}
 
+      {/* Phone, email, and Instagram as round icon links */}
+      {(info.phone || info.email || (instagramHandle && info.instagram_url)) && (
+        <section aria-labelledby="footer-connect">
+          <h3
+            id="footer-connect"
+            className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
+          >
+            Connect
+          </h3>
+
+          <ul className="flex gap-3">
+            {info.phone && (
+              <li>
+                <a
+                  href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
+                  aria-label={`Call ${info.phone}`}
+                  title={info.phone}
+                  className={iconLinkClass}
+                >
+                  <ContactIcon name="phone" />
+                </a>
+              </li>
+            )}
+
+            {info.email && (
+              <li>
+                <a
+                  href={`mailto:${info.email}`}
+                  aria-label={`Email ${info.email}`}
+                  title={info.email}
+                  className={iconLinkClass}
+                >
+                  <ContactIcon name="email" />
+                </a>
+              </li>
+            )}
+
+            {instagramHandle && info.instagram_url && (
+              <li>
+                <a
+                  href={info.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram @${instagramHandle} (opens in a new tab)`}
+                  title={`@${instagramHandle}`}
+                  className={iconLinkClass}
+                >
+                  <ContactIcon name="instagram" />
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
       {/* Service Areas */}
       {serviceAreas.length > 0 && (
         <section aria-labelledby="footer-service-areas">
@@ -169,43 +223,44 @@ async function ContactDetails() {
         </section>
       )}
 
-      {/* Phone */}
-      {info.phone && (
-        <section aria-label="Phone">
-          <a
-            href={`tel:${info.phone.replace(/[^\d+]/g, "")}`}
-            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
-          >
-            {info.phone}
-          </a>
-        </section>
-      )}
-
-      {/* Email */}
-      {info.email && (
-        <section aria-label="Email">
-          <a
-            href={`mailto:${info.email}`}
-            className="break-words transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
-          >
-            {info.email}
-          </a>
-        </section>
-      )}
-
-      {/* Instagram */}
-      {instagramHandle && info.instagram_url && (
-        <section aria-label="Instagram">
-          <a
-            href={info.instagram_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]"
-          >
-            Instagram: @{instagramHandle}
-          </a>
-        </section>
-      )}
     </div>
+  );
+}
+
+const iconLinkClass =
+  "flex h-10 w-10 items-center justify-center rounded-full border border-[#dedbe2]/40 text-[#dedbe2] transition-colors hover:border-[#9dd3cb] hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]";
+
+// Simple line icons that match the footer's thin, light style.
+function ContactIcon({ name }: { name: "phone" | "email" | "instagram" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-[18px] w-[18px]"
+    >
+      {name === "phone" && (
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      )}
+
+      {name === "email" && (
+        <>
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </>
+      )}
+
+      {name === "instagram" && (
+        <>
+          <rect x="2" y="2" width="20" height="20" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M17.5 6.5h.01" />
+        </>
+      )}
+    </svg>
   );
 }
