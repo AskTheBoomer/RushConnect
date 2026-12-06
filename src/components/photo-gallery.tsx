@@ -47,28 +47,28 @@ export default async function PhotoGallery() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="bg-white py-24 sm:py-28"
+      className="bg-[#f5f1f8] py-24 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
 
         <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-[#a4824e]">
-            Our Work
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.22em] text-[#70438f]">
+            Before &amp; After
           </p>
 
           <h2
             id="gallery-heading"
-            className="text-3xl font-semibold leading-tight text-[#172b46] sm:text-4xl lg:text-5xl"
+            className="text-3xl font-semibold leading-tight text-[#1d1b22] sm:text-4xl lg:text-5xl"
           >
             See the difference{" "}
-            <span className="block text-[#a4824e]">
+            <span className="block text-[#70438f]">
               care and attention make.
             </span>
           </h2>
 
-          <p className="mt-6 text-base leading-8 text-[#687386]">
-            Explore examples of our cleaning and organization
-            services and the care we bring to every space.
+          <p className="mt-6 text-base leading-8 text-[#5f5a66]">
+            Real results from Evelyn Rush Solutions cleaning and
+            organization services, one space at a time.
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export default async function PhotoGallery() {
             return (
               <article
                 key={photo.id}
-                className="overflow-hidden rounded-2xl border border-[#e8e2d7] bg-[#faf8f3] shadow-sm"
+                className="overflow-hidden rounded-2xl border border-[#a87bc7]/30 bg-white shadow-sm"
               >
                 <div className="grid grid-cols-2 gap-2 p-3">
                   {beforeUrl && (
@@ -91,7 +91,7 @@ export default async function PhotoGallery() {
                         loading="lazy"
                         className="aspect-[4/5] w-full rounded-lg object-cover"
                       />
-                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#687386]">
+                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#5f5a66]">
                         Before
                       </p>
                     </div>
@@ -105,7 +105,7 @@ export default async function PhotoGallery() {
                         loading="lazy"
                         className="aspect-[4/5] w-full rounded-lg object-cover"
                       />
-                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#a4824e]">
+                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#326b63]">
                         After
                       </p>
                     </div>
@@ -113,12 +113,12 @@ export default async function PhotoGallery() {
                 </div>
 
                 <div className="px-5 pb-6 pt-3">
-                  <h3 className="text-lg font-semibold text-[#172b46]">
+                  <h3 className="text-lg font-semibold text-[#1d1b22]">
                     {photo.title}
                   </h3>
 
                   {photo.service && (
-                    <p className="mt-2 text-sm text-[#687386]">
+                    <p className="mt-2 text-sm text-[#70438f]">
                       {photo.service}
                     </p>
                   )}
