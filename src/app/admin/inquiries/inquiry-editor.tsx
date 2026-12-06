@@ -3,7 +3,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { updateInquiry } from "./actions";
+import { deleteInquiry, updateInquiry } from "./actions";
 
 type InquiryStatus = "new" | "contacted" | "closed";
 
@@ -43,6 +43,30 @@ export function InquiryEditor({
         }
       } catch {
         setMessage("Could not save your changes. Please try again.");
+      }
+    });
+  }
+
+  function handleDelete() {
+    const confirmed = window.confirm(
+      "Delete this inquiry? This cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setMessage("");
+
+    startTransition(async () => {
+      try {
+        const result = await deleteInquiry(inquiryId);
+
+        setMessage(result.message);
+
+        if (result.success) {
+          router.refresh();
+        }
+      } catch {
+        setMessage("Could not delete the inquiry. Please try again.");
       }
     });
   }
@@ -97,6 +121,15 @@ export function InquiryEditor({
         className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
       >
         {isPending ? "Saving..." : "Save changes"}
+      </button>
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={isPending}
+        className="ml-3 rounded border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+      >
+        Delete
       </button>
 
       {message && (
