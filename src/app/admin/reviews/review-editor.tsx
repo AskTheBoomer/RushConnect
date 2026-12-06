@@ -3,7 +3,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { updateReview } from "./actions";
+import { deleteReview, updateReview } from "./actions";
 
 type ReviewStatus = "pending" | "published" | "rejected";
 
@@ -47,6 +47,30 @@ export function ReviewEditor({
     });
   }
 
+  function handleDelete() {
+    const confirmed = window.confirm(
+      "Delete this review? This cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setMessage("");
+
+    startTransition(async () => {
+      try {
+        const result = await deleteReview(reviewId);
+
+        setMessage(result.message);
+
+        if (result.success) {
+          router.refresh();
+        }
+      } catch {
+        setMessage("Could not delete the review. Please try again.");
+      }
+    });
+  }
+
   return (
     <div className="mt-4 space-y-3 rounded border border-gray-200 p-3">
       <div>
@@ -67,8 +91,8 @@ export function ReviewEditor({
           className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
         >
           <option value="pending">Pending approval</option>
-          <option value="published">Published</option>
-          <option value="rejected">Rejected</option>
+          <option value="published">Approved (shown on site)</option>
+          <option value="rejected">Rejected (hidden)</option>
         </select>
       </div>
 
@@ -103,6 +127,15 @@ export function ReviewEditor({
         className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
       >
         {isPending ? "Saving..." : "Save changes"}
+      </button>
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={isPending}
+        className="ml-3 rounded border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+      >
+        Delete
       </button>
 
       {message && (
