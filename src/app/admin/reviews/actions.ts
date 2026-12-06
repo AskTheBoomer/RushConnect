@@ -93,3 +93,58 @@ export async function updateReview(
     message: "Review updated successfully.",
   };
 }
+
+export async function deleteReview(
+  reviewId: string,
+): Promise<UpdateReviewResult> {
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (typeof reviewId !== "string" || !uuidPattern.test(reviewId)) {
+    return {
+      success: false,
+      message: "Invalid review ID.",
+    };
+  }
+
+  const owner = await getOwner();
+
+  if (!(await owner.isAdmin)) {
+    return {
+      success: false,
+      message: "You are not authorized to delete reviews.",
+    };
+  }
+
+  const { data, error } = await owner.supabase
+    .from("reviews")
+    .delete()
+    .eq("id", reviewId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Review delete failed:", error.message);
+
+    return {
+      success: false,
+      message: "Could not delete the review. Please try again.",
+    };
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      message: "Review not found or delete not permitted.",
+    };
+  }
+
+  revalidatePath("/admin/reviews");
+  revalidatePath("/admin");
+  revalidatePath("/");
+
+  return {
+    success: true,
+    message: "Review deleted.",
+  };
+}
