@@ -22,12 +22,6 @@ export default function AdminPhotoList({
   const [message, setMessage] = useState("");
 
   async function deletePhoto(photo: Photo) {
-    // Protect complete before-and-after photo pairs.
-    if (photo.before_path && photo.after_path) {
-      setMessage("Complete photo records cannot be deleted.");
-      return;
-    }
-
     // Ask for confirmation before deleting.
     const confirmed = window.confirm(
       `Delete "${photo.title}"? This will permanently delete its record and associated images.`
@@ -146,8 +140,7 @@ export default function AdminPhotoList({
                   </p>
                 </div>
 
-                {!complete && (
-                  <button
+                <button
                     type="button"
                     onClick={() => deletePhoto(photo)}
                     disabled={deletingId !== null}
@@ -155,9 +148,8 @@ export default function AdminPhotoList({
                   >
                     {deletingId === photo.id
                       ? "Deleting..."
-                      : "Delete incomplete record"}
+                      : "Delete"}
                   </button>
-                )}
               </div>
             </li>
           );
