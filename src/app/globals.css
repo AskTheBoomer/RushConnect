@@ -45,6 +45,13 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Show the pointing hand on every clickable button, like links already do.
+   Disabled buttons keep the normal arrow. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
