@@ -63,7 +63,7 @@ export default function SiteFooter() {
 
           {/* Dynamic Business Information */}
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#326b63]">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#326b63] sm:text-center">
               Business Information
             </h2>
 
