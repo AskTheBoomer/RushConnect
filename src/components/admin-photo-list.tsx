@@ -396,7 +396,7 @@ function PhotoEditForm({
       <button
         type="submit"
         disabled={saving}
-        className="w-fit rounded-lg bg-[#172b46] px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="w-fit rounded-lg bg-[#70438f] px-5 py-2 text-sm font-semibold text-white hover:bg-[#5a3574] disabled:opacity-50"
       >
         {saving ? "Saving..." : "Save changes"}
       </button>

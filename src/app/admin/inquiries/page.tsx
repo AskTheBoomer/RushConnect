@@ -96,7 +96,7 @@ async function InquiryList({
             aria-current={f === filter ? "page" : undefined}
             className={`rounded border px-3 py-1 capitalize ${
               f === filter
-                ? "border-gray-900 bg-gray-900 text-white"
+                ? "border-[#70438f] bg-[#70438f] text-white"
                 : "border-gray-300 hover:bg-gray-50"
             }`}
           >

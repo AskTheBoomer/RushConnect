@@ -70,3 +70,15 @@ h2 {
 img {
   max-width: 100%;
 }
+
+/* Admin Portal: the site's purple-tinted neutrals in place of plain gray. */
+.admin-portal {
+  --color-gray-50: #faf7fc;
+  --color-gray-100: #f0ebf4;
+  --color-gray-200: #e9e4ee;
+  --color-gray-300: #ddd5e5;
+  --color-gray-500: #77717e;
+  --color-gray-600: #5f5a66;
+  --color-gray-700: #3d3846;
+  --color-gray-800: #2a2730;
+}
