@@ -25,9 +25,9 @@ const services = [
     name: "Laundry and Ironing",
     image: "/services/laundry-ironing.webp",
     imageAlt: "Freshly folded towels beside an iron and laundry basket",
-    headingColor: "#1d1b22",
-    headingText: "#ffffff",
-    buttonColor: "#d9d8dc",
+    headingColor: "#e0b84c",
+    headingText: "#1d1b22",
+    buttonColor: "#f0d68c",
     description:
       "In-home laundry services include sorting, stain treatment, washing, drying, folding, ironing, and putting clothing away. Additional assistance is available with seasonal clothing organization, sorting items for donation, and donation drop-offs. Laundry products are not provided due to individual client preferences. Minimum 2-hour service.",
   },

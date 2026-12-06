@@ -13,7 +13,7 @@ const footerLinks = [
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-[#36343b] text-white">
+    <footer className="bg-[#e9e4ef] text-[#1d1b22]">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12">
         {/* Main Footer Content */}
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.1fr_0.6fr_1.8fr] lg:gap-12">
@@ -22,18 +22,18 @@ export default function SiteFooter() {
             <a
               href="#home"
               aria-label="Evelyn Rush Solutions home"
-              className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#36343b]"
+              className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
             >
               <span className="block text-2xl font-bold tracking-tight">
                 Evelyn Rush
               </span>
 
-              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[#a87bc7]">
+              <span className="text-xs font-semibold uppercase tracking-[0.24em] text-[#70438f]">
                 Solutions
               </span>
             </a>
 
-            <p className="mt-5 max-w-sm text-sm leading-7 text-[#dedbe2]">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-[#3d3846]">
               Personalized home services designed to bring
               comfort, care, and attention to detail to your space.
             </p>
@@ -41,7 +41,7 @@ export default function SiteFooter() {
 
           {/* Footer Navigation */}
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#326b63]">
               Explore
             </h2>
 
@@ -53,7 +53,7 @@ export default function SiteFooter() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="w-fit rounded-sm text-sm text-[#dedbe2] transition-colors duration-200 hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#36343b]"
+                  className="w-fit rounded-sm text-sm text-[#3d3846] transition-colors duration-200 hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
                 >
                   {link.label}
                 </a>
@@ -63,7 +63,7 @@ export default function SiteFooter() {
 
           {/* Dynamic Business Information */}
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-[#326b63]">
               Business Information
             </h2>
 
@@ -74,14 +74,14 @@ export default function SiteFooter() {
         </div>
 
         {/* Copyright and Admin Portal */}
-        <div className="mt-12 flex flex-col gap-5 border-t border-[#56535c] pt-7 text-xs text-[#b9b3c1] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-5 border-t border-[#cfc6d9] pt-7 text-xs text-[#5f5a66] sm:flex-row sm:items-center sm:justify-between">
           <p>
             {"\u00A9"} 2026 Evelyn Rush Solutions. All rights reserved.
           </p>
 
           <a
             href="/login"
-            className="w-fit rounded-sm font-medium text-[#a87bc7] transition-colors duration-200 hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#36343b]"
+            className="w-fit rounded-sm font-medium text-[#70438f] transition-colors duration-200 hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
           >
             Admin Portal
           </a>
@@ -122,13 +122,13 @@ async function ContactDetails() {
   const serviceAreas = info.service_areas ?? [];
 
   return (
-    <div className="mt-6 grid gap-x-8 gap-y-6 text-sm text-[#dedbe2] sm:grid-cols-2">
+    <div className="mt-6 grid gap-x-8 gap-y-6 text-sm text-[#3d3846] sm:grid-cols-2">
       {/* Business Hours */}
       {info.hours && (
         <section aria-labelledby="footer-business-hours">
           <h3
             id="footer-business-hours"
-            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#326b63]"
           >
             Business Hours
           </h3>
@@ -142,7 +142,7 @@ async function ContactDetails() {
         <section aria-labelledby="footer-service-location">
           <h3
             id="footer-service-location"
-            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#326b63]"
           >
             Where I Work
           </h3>
@@ -156,7 +156,7 @@ async function ContactDetails() {
         <section aria-labelledby="footer-connect">
           <h3
             id="footer-connect"
-            className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
+            className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#326b63]"
           >
             Connect
           </h3>
@@ -210,7 +210,7 @@ async function ContactDetails() {
         <section aria-labelledby="footer-service-areas">
           <h3
             id="footer-service-areas"
-            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9dd3cb]"
+            className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#326b63]"
           >
             Service Areas
           </h3>
@@ -228,7 +228,7 @@ async function ContactDetails() {
 }
 
 const iconLinkClass =
-  "flex h-10 w-10 items-center justify-center rounded-full border border-[#dedbe2]/40 text-[#dedbe2] transition-colors hover:border-[#9dd3cb] hover:text-[#9dd3cb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]";
+  "flex h-10 w-10 items-center justify-center rounded-full border border-[#70438f]/30 text-[#3d3846] transition-colors hover:border-[#70438f] hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7]";
 
 // Simple line icons that match the footer's thin, light style.
 function ContactIcon({ name }: { name: "phone" | "email" | "instagram" }) {

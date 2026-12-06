@@ -60,7 +60,7 @@ export default function SiteHeader() {
     "rounded-sm text-sm font-medium text-[#526074] transition-colors duration-200 hover:text-[#b18d55] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-4";
 
   const buttonClasses =
-    "inline-flex items-center justify-center rounded-full bg-[#172b46] px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#263f5e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a4824e] focus-visible:ring-offset-2";
+    "inline-flex items-center justify-center rounded-full bg-[#70438f] px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#5a3574] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-2";
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e9e4ee] bg-[#fcfbfd]/95 backdrop-blur-md">
