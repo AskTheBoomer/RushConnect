@@ -3,20 +3,11 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-const ALLOWED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
-
-const EXTENSION_BY_TYPE: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
+import {
+  PHOTO_ACCEPT,
+  photoPath,
+  validatePhotoFile,
+} from "@/lib/photo-files";
 
 type PhotoUploadProps = {
   onSuccess?: () => void;
@@ -31,20 +22,6 @@ export default function AdminPhotoUpload({
   const [afterFile, setAfterFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
-
-  function validateFile(file: File | null) {
-    if (!file) return null;
-
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      return "Only JPEG, PNG, and WebP images are allowed.";
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      return "Each image must be 5 MB or smaller.";
-    }
-
-    return null;
-  }
 
   async function uploadPhoto(
     event: React.FormEvent<HTMLFormElement>,
@@ -62,8 +39,8 @@ export default function AdminPhotoUpload({
       return;
     }
 
-    const beforeError = validateFile(beforeFile);
-    const afterError = validateFile(afterFile);
+    const beforeError = validatePhotoFile(beforeFile);
+    const afterError = validatePhotoFile(afterFile);
 
     if (beforeError || afterError) {
       setMessage(beforeError || afterError || "Invalid image.");
@@ -76,14 +53,8 @@ export default function AdminPhotoUpload({
     const photoId = crypto.randomUUID();
     const uploadedPaths: string[] = [];
 
-    async function uploadImage(file: File, label: string) {
-      const extension = EXTENSION_BY_TYPE[file.type];
-
-      if (!extension) {
-        throw new Error("Unsupported image format.");
-      }
-
-      const path = `${photoId}/${label}-${crypto.randomUUID()}.${extension}`;
+    async function uploadImage(file: File, label: "before" | "after") {
+      const path = photoPath(photoId, label, file);
 
       const { error } = await supabase.storage
         .from("photos")
@@ -197,7 +168,7 @@ export default function AdminPhotoUpload({
 
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={PHOTO_ACCEPT}
           onChange={(event) =>
             setBeforeFile(event.target.files?.[0] ?? null)
           }
@@ -210,7 +181,7 @@ export default function AdminPhotoUpload({
 
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept={PHOTO_ACCEPT}
           onChange={(event) =>
             setAfterFile(event.target.files?.[0] ?? null)
           }
