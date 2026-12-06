@@ -1,6 +1,7 @@
 
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import ReviewForm from "@/components/review-form";
 
 export default async function ReviewsSection() {
   await connection();
@@ -12,6 +13,16 @@ export default async function ReviewsSection() {
     .select("name, rating, service, comment, owner_response")
     .eq("status", "published")
     .order("created_at", { ascending: false });
+
+  // Service names for the review form's dropdown.
+  const { data: serviceRows } = await supabase
+    .from("services")
+    .select("name, is_active")
+    .order("sort_order", { ascending: true });
+
+  const serviceNames = (serviceRows ?? [])
+    .filter((row) => row.is_active !== false && row.name)
+    .map((row) => row.name as string);
 
   return (
     <section
@@ -166,6 +177,8 @@ export default async function ReviewsSection() {
             </p>
           </div>
         )}
+
+        <ReviewForm services={serviceNames} />
       </div>
     </section>
   );
