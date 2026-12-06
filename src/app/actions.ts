@@ -327,3 +327,148 @@ async function isKnownSubject(
     return true;
   }
 }
+
+export type ReviewField = "name" | "rating" | "service" | "comment";
+
+export type ReviewState = {
+  success: boolean;
+  message: string;
+  errors?: Partial<Record<ReviewField, string>>;
+  values?: Partial<Record<ReviewField, string>>;
+};
+
+const REVIEW_ERROR =
+  "We could not submit your review right now. Please try again later.";
+
+// Same order as an inquiry: rate limit -> bot check -> validate -> save.
+// Reviews are saved as pending and only appear once the owner approves them.
+export async function submitReview(
+  _previousState: ReviewState,
+  formData: FormData,
+): Promise<ReviewState> {
+  const text = (key: string) => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value.trim() : "";
+  };
+
+  const values = {
+    name: text("name"),
+    rating: text("rating"),
+    service: text("service"),
+    comment: text("comment"),
+  };
+
+  try {
+    const supabase = await createClient();
+    const ip = await visitorIp();
+
+    // 1. Rate limit: 3 reviews per 10 minutes per visitor (fail closed).
+    try {
+      const { data: allowed, error: limitError } = await supabase.rpc(
+        "allow_submission",
+        {
+          p_kind: "review",
+          p_source: hashSource(ip),
+        },
+      );
+
+      if (limitError || allowed !== true) {
+        if (limitError) {
+          console.error("Review rate limit check failed:", limitError.message);
+        }
+
+        return {
+          success: false,
+          message:
+            allowed === false
+              ? "Too many reviews. Please wait a few minutes and try again."
+              : REVIEW_ERROR,
+          values,
+        };
+      }
+    } catch (error) {
+      console.error("Review rate limit check threw an error:", error);
+      return { success: false, message: REVIEW_ERROR, values };
+    }
+
+    // 2. Cloudflare Turnstile bot verification (fail closed).
+    let verified = false;
+
+    try {
+      verified = await verifyTurnstile(text("cf-turnstile-response"), ip);
+    } catch (error) {
+      console.error("Turnstile verification failed unexpectedly:", error);
+    }
+
+    if (!verified) {
+      return {
+        success: false,
+        message:
+          "We couldn't verify you're a person. Please wait a moment and try again.",
+        values,
+      };
+    }
+
+    // 3. Validate every field.
+    const errors: ReviewState["errors"] = {};
+    const rating = Number(values.rating);
+
+    if (!values.name) {
+      errors.name = "Please enter your name.";
+    } else if (values.name.length > 100) {
+      errors.name = "Please keep your name under 100 characters.";
+    }
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      errors.rating = "Please choose a rating from 1 to 5 stars.";
+    }
+
+    if (values.service && values.service.length > 100) {
+      errors.service = "Please choose one of the options in the list.";
+    } else if (
+      values.service &&
+      !(await isKnownSubject(supabase, values.service))
+    ) {
+      errors.service = "Please choose one of the options in the list.";
+    }
+
+    if (values.comment.length < 10) {
+      errors.comment = "Please write at least 10 characters.";
+    } else if (values.comment.length > 2000) {
+      errors.comment = "Please keep your review under 2,000 characters.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return {
+        success: false,
+        message: "Please fix the highlighted fields and try again.",
+        errors,
+        values,
+      };
+    }
+
+    // 4. Save as pending. Visitors cannot read pending reviews, so the
+    // insert does not ask for the saved row back.
+    const { error } = await supabase.from("reviews").insert({
+      name: values.name,
+      rating,
+      service: values.service || "Not specified",
+      comment: values.comment,
+      status: "pending",
+    });
+
+    if (error) {
+      console.error("Review insert failed:", error.message);
+      return { success: false, message: REVIEW_ERROR, values };
+    }
+
+    return {
+      success: true,
+      message:
+        "Thank you! Your review was sent and will appear here once it has been approved.",
+    };
+  } catch (error) {
+    console.error("Unexpected review submission error:", error);
+    return { success: false, message: REVIEW_ERROR, values };
+  }
+}
