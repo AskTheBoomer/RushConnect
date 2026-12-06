@@ -124,7 +124,7 @@ export function ReviewEditor({
         type="button"
         onClick={handleSave}
         disabled={isPending}
-        className="rounded bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
+        className="rounded bg-[#70438f] px-4 py-2 text-sm font-medium text-white hover:bg-[#5a3574] disabled:opacity-50"
       >
         {isPending ? "Saving..." : "Save changes"}
       </button>

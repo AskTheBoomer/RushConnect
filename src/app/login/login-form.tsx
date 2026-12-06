@@ -15,7 +15,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           required
-          className="rounded border border-gray-300 px-3 py-2"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-[#70438f] focus:outline-none focus:ring-2 focus:ring-[#a87bc7]/30"
         />
       </label>
 
@@ -26,7 +26,7 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           required
-          className="rounded border border-gray-300 px-3 py-2"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-[#70438f] focus:outline-none focus:ring-2 focus:ring-[#a87bc7]/30"
         />
       </label>
 
@@ -39,7 +39,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+        className="rounded-full bg-[#70438f] px-4 py-2.5 font-semibold text-white hover:bg-[#5a3574] disabled:opacity-50"
       >
         {pending ? "Logging in..." : "Log in"}
       </button>

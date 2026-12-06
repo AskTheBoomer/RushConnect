@@ -54,10 +54,10 @@ type SaveButtonProps = {
 };
 
 const inputClass =
-  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
+  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#70438f] focus:ring-1 focus:ring-[#a87bc7]";
 
 const textareaClass =
-  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600";
+  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#70438f] focus:ring-1 focus:ring-[#a87bc7]";
 
 function FieldLabel({ children }: { children: ReactNode }) {
   return (
@@ -80,7 +80,7 @@ function SaveButton({
       <button
         type="submit"
         disabled={isPending}
-        className="rounded bg-gray-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded bg-[#70438f] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#5a3574] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isPending ? "Saving..." : "Save changes"}
       </button>
