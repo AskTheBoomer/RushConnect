@@ -89,3 +89,57 @@ export async function updateInquiry(
     message: "Inquiry updated successfully.",
   };
 }
+
+export async function deleteInquiry(
+  inquiryId: string,
+): Promise<UpdateInquiryResult> {
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (typeof inquiryId !== "string" || !uuidPattern.test(inquiryId)) {
+    return {
+      success: false,
+      message: "Invalid inquiry ID.",
+    };
+  }
+
+  const owner = await getOwner();
+
+  if (!(await owner.isAdmin)) {
+    return {
+      success: false,
+      message: "You are not authorized to delete inquiries.",
+    };
+  }
+
+  const { data, error } = await owner.supabase
+    .from("inquiries")
+    .delete()
+    .eq("id", inquiryId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Inquiry delete failed:", error.message);
+
+    return {
+      success: false,
+      message: "Could not delete the inquiry. Please try again.",
+    };
+  }
+
+  if (!data) {
+    return {
+      success: false,
+      message: "Inquiry not found or delete not permitted.",
+    };
+  }
+
+  revalidatePath("/admin/inquiries");
+  revalidatePath("/admin");
+
+  return {
+    success: true,
+    message: "Inquiry deleted.",
+  };
+}
