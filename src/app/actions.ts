@@ -41,7 +41,7 @@ const SUBMISSION_ERROR =
   "We could not submit your message right now. Please try again later.";
 
 // Follows Activity Diagram 1:
-// rate limit -> bot check -> validate -> save -> email.
+// validate -> rate limit -> bot check -> save -> email.
 export async function submitInquiry(
   _previousState: InquiryState,
   formData: FormData,
@@ -69,79 +69,9 @@ export async function submitInquiry(
     const supabase = await createClient();
     const ip = await visitorIp();
 
-    // 1. Rate limit: 3 submissions per 10 minutes per visitor.
-    // Fail closed if the rate-limit service fails or returns
-    // an unexpected result.
-    try {
-      const { data: allowed, error: limitError } = await supabase.rpc(
-        "allow_submission",
-        {
-          p_kind: "inquiry",
-          p_source: hashSource(ip),
-        },
-      );
-
-      if (limitError) {
-        console.error("Rate limit check failed:", limitError.message);
-
-        return {
-          success: false,
-          message: SUBMISSION_ERROR,
-          values,
-        };
-      }
-
-      if (allowed === false) {
-        return {
-          success: false,
-          message:
-            "Too many requests. Please wait a few minutes and try again.",
-          values,
-        };
-      }
-
-      if (allowed !== true) {
-        console.error("Rate limit check returned an unexpected result.");
-
-        return {
-          success: false,
-          message: SUBMISSION_ERROR,
-          values,
-        };
-      }
-    } catch (error) {
-      console.error("Rate limit check threw an unexpected error:", error);
-
-      return {
-        success: false,
-        message: SUBMISSION_ERROR,
-        values,
-      };
-    }
-
-    // 2. Cloudflare Turnstile bot verification.
-    // Fail closed if verification fails or throws an exception.
-    let verified = false;
-
-    try {
-      verified = await verifyTurnstile(
-        text("cf-turnstile-response"),
-        ip,
-      );
-    } catch (error) {
-      console.error("Turnstile verification failed unexpectedly:", error);
-    }
-
-    if (!verified) {
-      return {
-        success: false,
-        message:
-          "We couldn't verify you're a person. Please wait a moment and try again.",
-        values,
-      };
-    }
-
-    // 3. Validate every field.
+    // 1. Validate every field first. Only a submission with no field
+    // errors counts toward the rate limit, so a visitor fixing a typo
+    // is not locked out (UC-02).
     const errors: InquiryState["errors"] = {};
 
     if (!values.name) {
@@ -217,6 +147,78 @@ export async function submitInquiry(
         success: false,
         message: "Please fix the highlighted fields and try again.",
         errors,
+        values,
+      };
+    }
+
+    // 2. Rate limit: 3 submissions per 10 minutes per visitor.
+    // Fail closed if the rate-limit service fails or returns
+    // an unexpected result.
+    try {
+      const { data: allowed, error: limitError } = await supabase.rpc(
+        "allow_submission",
+        {
+          p_kind: "inquiry",
+          p_source: hashSource(ip),
+        },
+      );
+
+      if (limitError) {
+        console.error("Rate limit check failed:", limitError.message);
+
+        return {
+          success: false,
+          message: SUBMISSION_ERROR,
+          values,
+        };
+      }
+
+      if (allowed === false) {
+        return {
+          success: false,
+          message:
+            "Too many requests. Please wait a few minutes and try again.",
+          values,
+        };
+      }
+
+      if (allowed !== true) {
+        console.error("Rate limit check returned an unexpected result.");
+
+        return {
+          success: false,
+          message: SUBMISSION_ERROR,
+          values,
+        };
+      }
+    } catch (error) {
+      console.error("Rate limit check threw an unexpected error:", error);
+
+      return {
+        success: false,
+        message: SUBMISSION_ERROR,
+        values,
+      };
+    }
+
+    // 3. Cloudflare Turnstile bot verification.
+    // Fail closed if verification fails or throws an exception.
+    let verified = false;
+
+    try {
+      verified = await verifyTurnstile(
+        text("cf-turnstile-response"),
+        ip,
+      );
+    } catch (error) {
+      console.error("Turnstile verification failed unexpectedly:", error);
+    }
+
+    if (!verified) {
+      return {
+        success: false,
+        message:
+          "We couldn't verify you're a person. Please wait a moment and try again.",
         values,
       };
     }
@@ -340,7 +342,7 @@ export type ReviewState = {
 const REVIEW_ERROR =
   "We could not submit your review right now. Please try again later.";
 
-// Same order as an inquiry: rate limit -> bot check -> validate -> save.
+// Same order as an inquiry: validate -> rate limit -> bot check -> save.
 // Reviews are saved as pending and only appear once the owner approves them.
 export async function submitReview(
   _previousState: ReviewState,
@@ -362,54 +364,9 @@ export async function submitReview(
     const supabase = await createClient();
     const ip = await visitorIp();
 
-    // 1. Rate limit: 3 reviews per 10 minutes per visitor (fail closed).
-    try {
-      const { data: allowed, error: limitError } = await supabase.rpc(
-        "allow_submission",
-        {
-          p_kind: "review",
-          p_source: hashSource(ip),
-        },
-      );
-
-      if (limitError || allowed !== true) {
-        if (limitError) {
-          console.error("Review rate limit check failed:", limitError.message);
-        }
-
-        return {
-          success: false,
-          message:
-            allowed === false
-              ? "Too many reviews. Please wait a few minutes and try again."
-              : REVIEW_ERROR,
-          values,
-        };
-      }
-    } catch (error) {
-      console.error("Review rate limit check threw an error:", error);
-      return { success: false, message: REVIEW_ERROR, values };
-    }
-
-    // 2. Cloudflare Turnstile bot verification (fail closed).
-    let verified = false;
-
-    try {
-      verified = await verifyTurnstile(text("cf-turnstile-response"), ip);
-    } catch (error) {
-      console.error("Turnstile verification failed unexpectedly:", error);
-    }
-
-    if (!verified) {
-      return {
-        success: false,
-        message:
-          "We couldn't verify you're a person. Please wait a moment and try again.",
-        values,
-      };
-    }
-
-    // 3. Validate every field.
+    // 1. Validate every field first. Only a submission with no field
+    // errors counts toward the rate limit, so a visitor fixing a typo
+    // is not locked out (UC-02).
     const errors: ReviewState["errors"] = {};
     const rating = Number(values.rating);
 
@@ -443,6 +400,53 @@ export async function submitReview(
         success: false,
         message: "Please fix the highlighted fields and try again.",
         errors,
+        values,
+      };
+    }
+
+    // 2. Rate limit: 3 reviews per 10 minutes per visitor (fail closed).
+    try {
+      const { data: allowed, error: limitError } = await supabase.rpc(
+        "allow_submission",
+        {
+          p_kind: "review",
+          p_source: hashSource(ip),
+        },
+      );
+
+      if (limitError || allowed !== true) {
+        if (limitError) {
+          console.error("Review rate limit check failed:", limitError.message);
+        }
+
+        return {
+          success: false,
+          message:
+            allowed === false
+              ? "Too many reviews. Please wait a few minutes and try again."
+              : REVIEW_ERROR,
+          values,
+        };
+      }
+    } catch (error) {
+      console.error("Review rate limit check threw an error:", error);
+      return { success: false, message: REVIEW_ERROR, values };
+    }
+
+    // 3. Cloudflare Turnstile bot verification (fail closed).
+    let verified = false;
+
+    try {
+      verified = await verifyTurnstile(text("cf-turnstile-response"), ip);
+    } catch (error) {
+      console.error("Turnstile verification failed unexpectedly:", error);
+    }
+
+    if (!verified) {
+      return {
+        success: false,
+        message:
+          "We couldn't verify you're a person. Please wait a moment and try again.",
         values,
       };
     }
