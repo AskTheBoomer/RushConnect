@@ -110,6 +110,10 @@ export default function ReviewForm({ services }: { services: string[] }) {
         {/* Star rating */}
         <fieldset>
           <legend className={labelClasses}>Rating *</legend>
+          {/* React clears the radio buttons after each submit, but the
+              stars on screen come from `rating`. Send `rating` itself so
+              the stars shown are always the rating submitted. */}
+          <input type="hidden" name="rating" value={rating || ""} />
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((value) => (
               <label
@@ -118,7 +122,7 @@ export default function ReviewForm({ services }: { services: string[] }) {
               >
                 <input
                   type="radio"
-                  name="rating"
+                  name="rating-choice"
                   value={value}
                   checked={rating === value}
                   onChange={() => setRating(value)}
