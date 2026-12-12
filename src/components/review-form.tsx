@@ -30,13 +30,18 @@ export default function ReviewForm({ services }: { services: string[] }) {
     if (state.success) setRating(0);
   }
 
+  // Remember which result the visitor closed, so "Leave a review" opens a
+  // fresh form instead of the same thank-you message again.
+  const [closedState, setClosedState] = useState<ReviewState | null>(null);
+  const showThanks = state.success && state !== closedState;
+
   const errors = state.errors ?? {};
   const values = state.success ? {} : (state.values ?? {});
 
   if (!open) {
     return (
       <div className="mt-10 text-center">
-        {state.success && (
+        {showThanks && (
           <p
             role="status"
             className="mx-auto mb-5 max-w-xl rounded-xl border border-[#9dd3cb] bg-[#e4f3f0] px-5 py-4 text-sm text-[#1d1b22]"
@@ -57,7 +62,7 @@ export default function ReviewForm({ services }: { services: string[] }) {
     );
   }
 
-  if (state.success) {
+  if (showThanks) {
     return (
       <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-[#9dd3cb] bg-white px-6 py-8 text-center shadow-sm">
         <p role="status" className="text-base text-[#1d1b22]">
@@ -65,7 +70,10 @@ export default function ReviewForm({ services }: { services: string[] }) {
         </p>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setClosedState(state);
+            setOpen(false);
+          }}
           className="mt-5 text-sm font-semibold text-[#70438f] underline-offset-4 hover:underline"
         >
           Close
