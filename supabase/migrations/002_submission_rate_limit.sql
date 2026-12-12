@@ -2,10 +2,10 @@
 -- Run in Supabase after 001: SQL Editor -> New query -> paste -> Run.
 -- Safe to run more than once.
 --
--- The server calls public.allow_submission() before saving an inquiry (and,
--- in Sprint 3, a review). It records one row per attempt and returns false
+-- The server calls public.allow_submission() before saving an inquiry or a
+-- review. It records one row per attempt and returns false
 -- once a source has used up its limit, so the form can ask them to wait.
--- "source" is a SHA-256 hash of the visitor's IP address, never the raw IP
+-- "source" is a keyed hash of the visitor's IP address, never the raw IP
 -- (NFR-09: collect only what is needed).
 
 create table if not exists public.submission_log (

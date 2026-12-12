@@ -5,9 +5,10 @@ import { createClient } from "@/lib/supabase/server";
 type Photo = {
   id: string;
   title: string;
-  service: string | null;
-  before_path: string | null;
-  after_path: string | null;
+  service: string;
+  // The query below only returns photos that have both images.
+  before_path: string;
+  after_path: string;
 };
 
 export default async function PhotoGallery() {
@@ -15,12 +16,13 @@ export default async function PhotoGallery() {
 
   const supabase = await createClient();
 
-    const { data: photos, error } = await supabase
+  const { data: photos, error } = await supabase
     .from("photos")
     .select("id, title, service, before_path, after_path")
     .not("before_path", "is", null)
     .not("after_path", "is", null)
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error) {
     console.error("Unable to retrieve gallery photos:", error);
@@ -33,9 +35,7 @@ export default async function PhotoGallery() {
     return null;
   }
 
-  function getPhotoUrl(path: string | null) {
-    if (!path) return null;
-
+  function getPhotoUrl(path: string) {
     const { data } = supabase.storage
       .from("photos")
       .getPublicUrl(path);
@@ -83,33 +83,29 @@ export default async function PhotoGallery() {
                 className="overflow-hidden rounded-2xl border border-[#a87bc7]/30 bg-white shadow-sm"
               >
                 <div className="grid grid-cols-2 gap-2 p-3">
-                  {beforeUrl && (
-                    <div>
-                      <img
-                        src={beforeUrl}
-                        alt={`Before: ${photo.title}`}
-                        loading="lazy"
-                        className="aspect-[4/5] w-full rounded-lg object-cover"
-                      />
-                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#5f5a66]">
-                        Before
-                      </p>
-                    </div>
-                  )}
+                  <div>
+                    <img
+                      src={beforeUrl}
+                      alt={`Before: ${photo.title}`}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full rounded-lg object-cover"
+                    />
+                    <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#5f5a66]">
+                      Before
+                    </p>
+                  </div>
 
-                  {afterUrl && (
-                    <div>
-                      <img
-                        src={afterUrl}
-                        alt={`After: ${photo.title}`}
-                        loading="lazy"
-                        className="aspect-[4/5] w-full rounded-lg object-cover"
-                      />
-                      <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#326b63]">
-                        After
-                      </p>
-                    </div>
-                  )}
+                  <div>
+                    <img
+                      src={afterUrl}
+                      alt={`After: ${photo.title}`}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full rounded-lg object-cover"
+                    />
+                    <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-[#326b63]">
+                      After
+                    </p>
+                  </div>
                 </div>
 
                 <div className="px-5 pb-6 pt-3">

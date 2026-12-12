@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import {
   PHOTO_ACCEPT,
@@ -9,13 +10,8 @@ import {
   validatePhotoFile,
 } from "@/lib/photo-files";
 
-type PhotoUploadProps = {
-  onSuccess?: () => void;
-};
-
-export default function AdminPhotoUpload({
-  onSuccess,
-}: PhotoUploadProps) {
+export default function AdminPhotoUpload() {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [service, setService] = useState("");
   const [beforeFile, setBeforeFile] = useState<File | null>(null);
@@ -27,6 +23,7 @@ export default function AdminPhotoUpload({
     event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
+    const form = event.currentTarget;
     setMessage("");
 
     if (!title.trim()) {
@@ -34,8 +31,9 @@ export default function AdminPhotoUpload({
       return;
     }
 
-    if (!beforeFile && !afterFile) {
-      setMessage("Please select at least one image.");
+    // The website gallery shows before-and-after pairs only.
+    if (!beforeFile || !afterFile) {
+      setMessage("Please choose both a before photo and an after photo.");
       return;
     }
 
@@ -71,13 +69,8 @@ export default function AdminPhotoUpload({
     }
 
     try {
-      const beforePath = beforeFile
-        ? await uploadImage(beforeFile, "before")
-        : null;
-
-      const afterPath = afterFile
-        ? await uploadImage(afterFile, "after")
-        : null;
+      const beforePath = await uploadImage(beforeFile, "before");
+      const afterPath = await uploadImage(afterFile, "after");
 
       const { error: databaseError } = await supabase
         .from("photos")
@@ -95,10 +88,12 @@ export default function AdminPhotoUpload({
       setService("");
       setBeforeFile(null);
       setAfterFile(null);
+      form.reset();
 
       setMessage("Photo entry uploaded successfully.");
 
-      onSuccess?.();
+      // Reload the photo list below so the new entry appears.
+      router.refresh();
     } catch (error) {
       if (uploadedPaths.length > 0) {
         try {
@@ -114,11 +109,8 @@ export default function AdminPhotoUpload({
         }
       }
 
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to upload photos. Please try again.",
-      );
+      console.error("Photo upload failed:", error);
+      setMessage("Unable to upload the photos. Please try again.");
     } finally {
       setLoading(false);
     }

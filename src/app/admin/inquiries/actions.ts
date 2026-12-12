@@ -1,6 +1,7 @@
 
 "use server";
 
+import { isUuid } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
 
@@ -22,10 +23,7 @@ export async function updateInquiry(
   status: InquiryStatus,
   notes: string,
 ): Promise<UpdateInquiryResult> {
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (!uuidPattern.test(inquiryId)) {
+  if (!isUuid(inquiryId)) {
     return {
       success: false,
       message: "Invalid inquiry ID.",
@@ -93,10 +91,7 @@ export async function updateInquiry(
 export async function deleteInquiry(
   inquiryId: string,
 ): Promise<UpdateInquiryResult> {
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (typeof inquiryId !== "string" || !uuidPattern.test(inquiryId)) {
+  if (!isUuid(inquiryId)) {
     return {
       success: false,
       message: "Invalid inquiry ID.",

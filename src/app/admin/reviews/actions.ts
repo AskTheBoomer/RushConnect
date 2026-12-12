@@ -1,6 +1,7 @@
 
 "use server";
 
+import { isUuid } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
 
@@ -22,10 +23,7 @@ export async function updateReview(
   status: ReviewStatus,
   ownerResponse: string,
 ): Promise<UpdateReviewResult> {
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (typeof reviewId !== "string" || !uuidPattern.test(reviewId)) {
+  if (!isUuid(reviewId)) {
     return {
       success: false,
       message: "Invalid review ID.",
@@ -97,10 +95,7 @@ export async function updateReview(
 export async function deleteReview(
   reviewId: string,
 ): Promise<UpdateReviewResult> {
-  const uuidPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  if (typeof reviewId !== "string" || !uuidPattern.test(reviewId)) {
+  if (!isUuid(reviewId)) {
     return {
       success: false,
       message: "Invalid review ID.",

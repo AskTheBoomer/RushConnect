@@ -1,7 +1,7 @@
 
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +14,7 @@ import {
   SQUARE_FEET_MIN,
 } from "@/lib/inquiry-options";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { EMAIL_PATTERN } from "@/lib/validation";
 
 export type InquiryField =
   | "service"
@@ -35,7 +36,6 @@ export type InquiryState = {
 
 // Subjects always allowed in addition to Evelyn's services.
 const GENERAL_SUBJECTS = ["General inquiry", "Other"];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SUBMISSION_ERROR =
   "We could not submit your message right now. Please try again later.";
@@ -94,7 +94,7 @@ export async function submitInquiry(
       errors.phone = "Please keep the phone number under 30 characters.";
     }
 
-    if (!(await isKnownSubject(supabase, values.service))) {
+    if (!(await isKnownSubject(supabase, values.service, true))) {
       errors.service = "Please choose one of the options in the list.";
     }
 
@@ -297,25 +297,33 @@ async function visitorIp() {
   );
 }
 
-// Only a hash of the IP is stored, never the address itself.
+// The rate limit stores a keyed hash of the visitor's IP, never the address.
+// The key is a server-only secret, so nobody can work out an IP from the
+// stored value or compute someone else's value to lock them out.
 function hashSource(ip: string | null) {
-  return createHash("sha256")
-    .update(ip ?? "unknown")
-    .digest("hex");
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const value = ip ?? "unknown";
+  return secret
+    ? createHmac("sha256", secret).update(value).digest("hex")
+    : createHash("sha256").update(value).digest("hex");
 }
 
+// True when the choice is a service shown on the website (FR-05.1). The
+// inquiry form also offers "General inquiry" and "Other"; the review form
+// does not.
 async function isKnownSubject(
   supabase: Awaited<ReturnType<typeof createClient>>,
   service: string,
+  allowGeneral: boolean,
 ) {
-  if (GENERAL_SUBJECTS.includes(service)) {
+  if (allowGeneral && GENERAL_SUBJECTS.includes(service)) {
     return true;
   }
 
   try {
     const { data, error } = await supabase
       .from("services")
-      .select("name");
+      .select("name, is_active");
 
     // Do not block customers if the service list is unavailable.
     if (error || !data) {
@@ -323,14 +331,16 @@ async function isKnownSubject(
       return true;
     }
 
-    return data.some((row) => row.name === service);
+    return data.some(
+      (row) => row.is_active !== false && row.name?.trim() === service,
+    );
   } catch (error) {
     console.error("Service lookup threw an unexpected error:", error);
     return true;
   }
 }
 
-export type ReviewField = "name" | "rating" | "service" | "comment";
+type ReviewField = "name" | "rating" | "service" | "comment";
 
 export type ReviewState = {
   success: boolean;
@@ -384,12 +394,13 @@ export async function submitReview(
       errors.service = "Please choose one of the options in the list.";
     } else if (
       values.service &&
-      !(await isKnownSubject(supabase, values.service))
+      !(await isKnownSubject(supabase, values.service, false))
     ) {
       errors.service = "Please choose one of the options in the list.";
     }
 
-    if (values.comment.length < 10) {
+    // Count characters the way the database does, so an emoji counts as one.
+    if ([...values.comment].length < 10) {
       errors.comment = "Please write at least 10 characters.";
     } else if (values.comment.length > 2000) {
       errors.comment = "Please keep your review under 2,000 characters.";
@@ -417,6 +428,8 @@ export async function submitReview(
       if (limitError || allowed !== true) {
         if (limitError) {
           console.error("Review rate limit check failed:", limitError.message);
+        } else if (allowed !== false) {
+          console.error("Review rate limit check returned an unexpected result.");
         }
 
         return {

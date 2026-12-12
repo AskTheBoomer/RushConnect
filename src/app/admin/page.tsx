@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { averageRating } from "@/lib/service-rules";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
@@ -40,16 +41,30 @@ async function Dashboard() {
       .order("created_at", { ascending: false })
       .limit(3),
     supabase.from("reviews").select("rating").eq("status", "published"),
-    supabase.from("services").select("*", { count: "exact", head: true }),
+    supabase
+      .from("services")
+      .select("*", { count: "exact", head: true })
+      .eq("is_active", true),
     supabase.from("business_info").select("phone, email, updated_at").maybeSingle(),
   ]);
   // Started in getOwner, so it ran at the same time as the queries above.
   if (!(await owner.isAdmin)) return <NotOwner />;
 
+  // Never show "0" or "all caught up" when the numbers couldn't be loaded.
+  const failed = [newInquiries, pendingReviews, published, services, info].find(
+    (result) => result.error,
+  );
+  if (failed?.error) {
+    console.error("Dashboard loading failed:", failed.error.message);
+    return (
+      <p role="alert" className="text-sm text-red-600">
+        Could not load the dashboard. Please refresh the page.
+      </p>
+    );
+  }
+
   const ratings = (published.data ?? []).map((review) => review.rating as number);
-  const average = ratings.length
-    ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
-    : null;
+  const average = averageRating(ratings);
 
   const cards = [
     { label: "New inquiries", value: newInquiries.count ?? 0, href: "/admin/inquiries?status=new" },
@@ -59,7 +74,7 @@ async function Dashboard() {
       value: ratings.length,
       href: "/admin/reviews",
     },
-    { label: "Services listed", value: services.count ?? 0, href: "/admin/content" },
+    { label: "Services on the website", value: services.count ?? 0, href: "/admin/content" },
   ];
 
   return (

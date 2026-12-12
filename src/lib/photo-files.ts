@@ -1,8 +1,8 @@
 // Rules shared by photo upload and photo edit in the Admin Portal.
 // They match the "photos" storage bucket limits.
-export const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 
-export const PHOTO_EXTENSION_BY_TYPE: Record<string, string> = {
+const PHOTO_EXTENSION_BY_TYPE: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",

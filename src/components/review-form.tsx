@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { submitReview, type ReviewState } from "@/app/actions";
 import TurnstileWidget from "./turnstile-widget";
 
@@ -21,6 +21,23 @@ export default function ReviewForm({ services }: { services: string[] }) {
   );
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
+
+  // Keep keyboard and screen-reader users in place when the form opens or
+  // closes: focus the form heading on open, the button again on close.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
+  const hasToggled = useRef(false);
+
+  useEffect(() => {
+    if (!hasToggled.current) return;
+    if (open) headingRef.current?.focus();
+    else openButtonRef.current?.focus();
+  }, [open]);
+
+  function toggle(next: boolean) {
+    hasToggled.current = true;
+    setOpen(next);
+  }
 
   // Clear the stars after a successful submission.
   const [handledState, setHandledState] = useState(state);
@@ -51,8 +68,9 @@ export default function ReviewForm({ services }: { services: string[] }) {
         )}
 
         <button
+          ref={openButtonRef}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={() => toggle(true)}
           className={buttonClasses}
         >
           Leave a review
@@ -72,7 +90,7 @@ export default function ReviewForm({ services }: { services: string[] }) {
           type="button"
           onClick={() => {
             setClosedState(state);
-            setOpen(false);
+            toggle(false);
           }}
           className="mt-5 text-sm font-semibold text-[#70438f] underline-offset-4 hover:underline"
         >
@@ -90,8 +108,10 @@ export default function ReviewForm({ services }: { services: string[] }) {
       noValidate
     >
       <h3
+        ref={headingRef}
+        tabIndex={-1}
         id="review-form-heading"
-        className="font-display text-2xl font-medium text-[#1d1b22]"
+        className="font-display text-2xl font-medium text-[#1d1b22] focus:outline-none"
       >
         Share your experience
       </h3>
@@ -108,7 +128,9 @@ export default function ReviewForm({ services }: { services: string[] }) {
 
       <div className="mt-6 space-y-5">
         {/* Star rating */}
-        <fieldset>
+        <fieldset
+          aria-describedby={errors.rating ? "review-rating-error" : undefined}
+        >
           <legend className={labelClasses}>Rating *</legend>
           {/* React clears the radio buttons after each submit, but the
               stars on screen come from `rating`. Send `rating` itself so
@@ -139,7 +161,9 @@ export default function ReviewForm({ services }: { services: string[] }) {
             ))}
           </div>
           {errors.rating && (
-            <p className="mt-2 text-sm text-[#b42318]">{errors.rating}</p>
+            <p id="review-rating-error" className="mt-2 text-sm text-[#b42318]">
+              {errors.rating}
+            </p>
           )}
         </fieldset>
 
@@ -157,10 +181,13 @@ export default function ReviewForm({ services }: { services: string[] }) {
             defaultValue={values.name ?? ""}
             disabled={isPending}
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "review-name-error" : undefined}
             className={inputClasses}
           />
           {errors.name && (
-            <p className="mt-2 text-sm text-[#b42318]">{errors.name}</p>
+            <p id="review-name-error" className="mt-2 text-sm text-[#b42318]">
+              {errors.name}
+            </p>
           )}
         </div>
 
@@ -169,11 +196,13 @@ export default function ReviewForm({ services }: { services: string[] }) {
             Service received
           </label>
           <select
+            key={values.service ?? ""}
             id="review-service"
             name="service"
             defaultValue={values.service ?? ""}
             disabled={isPending}
             aria-invalid={Boolean(errors.service)}
+            aria-describedby={errors.service ? "review-service-error" : undefined}
             className={inputClasses}
           >
             <option value="">Choose a service (optional)</option>
@@ -184,7 +213,9 @@ export default function ReviewForm({ services }: { services: string[] }) {
             ))}
           </select>
           {errors.service && (
-            <p className="mt-2 text-sm text-[#b42318]">{errors.service}</p>
+            <p id="review-service-error" className="mt-2 text-sm text-[#b42318]">
+              {errors.service}
+            </p>
           )}
         </div>
 
@@ -202,10 +233,13 @@ export default function ReviewForm({ services }: { services: string[] }) {
             defaultValue={values.comment ?? ""}
             disabled={isPending}
             aria-invalid={Boolean(errors.comment)}
+            aria-describedby={errors.comment ? "review-comment-error" : undefined}
             className={inputClasses}
           />
           {errors.comment && (
-            <p className="mt-2 text-sm text-[#b42318]">{errors.comment}</p>
+            <p id="review-comment-error" className="mt-2 text-sm text-[#b42318]">
+              {errors.comment}
+            </p>
           )}
         </div>
 
@@ -217,7 +251,7 @@ export default function ReviewForm({ services }: { services: string[] }) {
           </button>
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => toggle(false)}
             disabled={isPending}
             className="rounded-full px-7 py-4 text-sm font-semibold text-[#5f5a66] hover:text-[#1d1b22]"
           >

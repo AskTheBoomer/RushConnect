@@ -1,7 +1,7 @@
-import { Suspense, cache } from "react";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/server";
+import { getVisibleServices } from "@/lib/site-services";
 
 type ServiceCard = {
   key: string;
@@ -15,7 +15,8 @@ type ServiceCard = {
 };
 
 // Photo and colors for the original four services, matched by service_key.
-// The whole list is shown only if the saved services cannot be loaded.
+// The full list is also the first paint while the saved services stream in,
+// and is what stays on screen if they cannot be loaded.
 const DEFAULT_SERVICES: ServiceCard[] = [
   {
     key: "cleaning",
@@ -72,44 +73,31 @@ const EXTRA_SERVICE_STYLE = {
   buttonColor: "#a87bc7",
 };
 
-const getServices = cache(async (): Promise<ServiceCard[]> => {
+async function loadServiceCards(): Promise<ServiceCard[]> {
   await connection();
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("services")
-    .select("service_key, name, description, is_active, sort_order")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  const saved = await getVisibleServices();
+  if (saved === null) return DEFAULT_SERVICES;
 
-  if (error || !data || data.length === 0) {
-    if (error) {
-      console.error("Unable to load services:", error.message);
-    }
-    return DEFAULT_SERVICES;
-  }
+  // Services show in the order saved in the Admin Portal (FR-05.1), without
+  // the hidden ones. The original four keep their own photo and colors; any
+  // service added in the portal uses the standard style.
+  return saved.map((row) => {
+    const style =
+      DEFAULT_SERVICES.find((service) => service.key === row.service_key) ??
+      EXTRA_SERVICE_STYLE;
 
-  // Services show in the order saved in the Admin Portal (FR-05.1).
-  // Hidden services are left out. The original four keep their own photo
-  // and colors; any service added in the portal uses the standard style.
-  return data
-    .filter((row) => row.is_active !== false && row.name?.trim())
-    .map((row) => {
-      const style =
-        DEFAULT_SERVICES.find((service) => service.key === row.service_key) ??
-        EXTRA_SERVICE_STYLE;
-
-      return {
-        ...style,
-        key: row.service_key ?? row.name,
-        name: row.name.trim(),
-        description: row.description?.trim() ?? "",
-      };
-    });
-});
+    return {
+      ...style,
+      key: row.service_key ?? row.name,
+      name: row.name,
+      description: row.description,
+    };
+  });
+}
 
 async function SavedServiceCards() {
-  const services = await getServices();
+  const services = await loadServiceCards();
   return <ServiceCards services={services} />;
 }
 

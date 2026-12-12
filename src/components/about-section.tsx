@@ -2,7 +2,7 @@ import { Suspense, cache, type ReactNode } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// Shown when the owner has not saved About text in the portal yet.
+// Shown while the saved About text loads, and if it is empty or can't be read.
 const DEFAULT_STORY = [
   "A clean and comfortable environment can make everyday life feel easier. Evelyn Rush Solutions focuses on providing cleaning solutions with care, consistency, and attention to detail.",
   "Whether you are looking for help maintaining your home or preparing a space for a fresh start, the goal is to make your cleaning experience straightforward and welcoming.",

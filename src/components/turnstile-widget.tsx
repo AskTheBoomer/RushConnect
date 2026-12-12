@@ -59,12 +59,7 @@ export default function TurnstileWidget({
 
   // Initialize the Cloudflare widget once the script is ready.
   const render = useCallback(() => {
-    if (!siteKey) {
-      setStatus("Security verification is temporarily unavailable.");
-      return;
-    }
-
-    if (!window.turnstile || !container.current || widgetId.current) {
+    if (!siteKey || !window.turnstile || !container.current || widgetId.current) {
       return;
     }
 

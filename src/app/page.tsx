@@ -24,34 +24,11 @@ export default function Home() {
         <AboutSection />
 
         {/* 3. Services */}
-        <Suspense
-          fallback={
-            <section
-              id="services"
-              className="bg-white px-5 py-24 text-center"
-            >
-              <p className="text-sm text-[#5f5a66]">
-                Loading services...
-              </p>
-            </section>
-          }
-        >
-          <ServicesSection />
-        </Suspense>
+        <ServicesSection />
 
-        {/* 4. Our Work - Before and After Photo Gallery */}
-        <Suspense
-          fallback={
-            <section
-              id="gallery"
-              className="bg-white px-5 py-24 text-center"
-            >
-              <p className="text-sm text-[#5f5a66]">
-                Loading gallery...
-              </p>
-            </section>
-          }
-        >
+        {/* 4. Our Work - Before and After Photo Gallery. Shows nothing until
+            photos load, since it disappears when there are no photos. */}
+        <Suspense fallback={null}>
           <PhotoGallery />
         </Suspense>
 
@@ -60,7 +37,7 @@ export default function Home() {
           fallback={
             <section
               id="reviews"
-              className="bg-[#f5f1f8] px-5 py-24 text-center"
+              className="bg-[#f8e9e7] px-5 py-24 text-center"
             >
               <p className="text-sm text-[#5f5a66]">
                 Loading customer reviews...
