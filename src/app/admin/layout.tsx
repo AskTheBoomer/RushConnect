@@ -2,6 +2,7 @@
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
 import { logout } from "../login/actions";
+import IdleLogout from "./idle-logout";
 
 const links = [
   { href: "/admin", label: "Dashboard" },
@@ -66,6 +67,8 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       <main className="mx-auto my-8 w-full max-w-5xl flex-1 rounded-2xl border border-[#e9e4ee] bg-white px-5 py-8 shadow-[0_8px_24px_rgba(29,27,34,0.06)] sm:px-8">
         {children}
       </main>
+
+      <IdleLogout />
     </div>
   );
 }

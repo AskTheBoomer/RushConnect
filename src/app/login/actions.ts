@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { TIMED_OUT_URL } from "@/lib/admin-idle";
 
 export type LoginState = { error?: string };
 
@@ -28,4 +29,13 @@ export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+// Called by the Admin Portal after 30 minutes of inactivity (FR-04.1).
+// Ends the session in this browser only, so the owner stays logged in on
+// her other devices.
+export async function logoutForInactivity() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  redirect(TIMED_OUT_URL);
 }

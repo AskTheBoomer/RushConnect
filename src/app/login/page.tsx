@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import BrandLogo from "@/components/brand-logo";
-import { LoginForm } from "./login-form";
+import { LoginForm, TimeoutNotice } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Admin login | Rush Connect",
@@ -22,6 +23,9 @@ export default function LoginPage() {
             </h1>
           </div>
         </div>
+        <Suspense fallback={null}>
+          <TimeoutNotice />
+        </Suspense>
         <LoginForm />
       </div>
     </main>
