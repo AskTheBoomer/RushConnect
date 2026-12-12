@@ -42,15 +42,26 @@ async function count(table, filter) {
 
 try {
   // Public content should be readable.
-  for (const table of ["services", "business_info", "page_content", "photos"]) {
+  // The seed fills these, so a visitor should get rows back.
+  for (const table of ["services", "business_info", "page_content"]) {
     const n = await count(table);
     report(n > 0, `visitor can read ${table}`, `${n} rows`);
   }
 
-  // Only published reviews should be visible.
-  const published = await count("reviews", (q) => q.eq("status", "published"));
+  // The gallery may have no photos yet, so only check the read is allowed.
+  const { count: photoCount, error: photoReadError } = await supabase
+    .from("photos")
+    .select("*", { count: "exact", head: true });
+  report(!photoReadError, "visitor can read photos", `${photoCount ?? 0} rows`);
+
+  // Only published reviews should be visible. The site may have none yet,
+  // so "readable" means the query is allowed, not that rows come back.
+  const { count: published, error: reviewReadError } = await supabase
+    .from("reviews")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "published");
   const hidden = await count("reviews", (q) => q.neq("status", "published"));
-  report(published > 0, "visitor can read published reviews", `${published} rows`);
+  report(!reviewReadError, "visitor can read published reviews", `${published ?? 0} rows`);
   report(hidden === 0, "visitor cannot read pending or rejected reviews", `${hidden} rows`);
 
   // Inquiries must never be readable by the public.
@@ -61,12 +72,21 @@ try {
   const admins = await count("admins");
   report(admins === 0, "visitor cannot read admins", `${admins} rows`);
 
-  // Visitors must not be able to change content.
-  const { data: changed } = await supabase
+  // Visitors must not be able to change content. The test "changes" one
+  // service to the name it already has, so nothing changes even if the
+  // rules were broken.
+  const { data: firstService } = await supabase
     .from("services")
-    .update({ name: "Hacked" })
-    .neq("name", "")
-    .select();
+    .select("id, name")
+    .limit(1)
+    .maybeSingle();
+  const { data: changed } = firstService
+    ? await supabase
+        .from("services")
+        .update({ name: firstService.name })
+        .eq("id", firstService.id)
+        .select()
+    : { data: [] };
   report((changed ?? []).length === 0, "visitor cannot edit services");
 
   // A visitor cannot sneak in a review that is already published.
@@ -76,7 +96,11 @@ try {
     comment: "This should be rejected by the access rules.",
     status: "published",
   });
-  report(Boolean(reviewError), "visitor cannot submit a pre-published review");
+  report(
+    Boolean(reviewError),
+    "visitor cannot submit a pre-published review",
+    reviewError ? "" : 'delete the "Access check" review in the portal',
+  );
 } catch (err) {
   console.error(`Error: ${err.message}`);
   process.exit(1);

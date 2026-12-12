@@ -30,9 +30,9 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // getClaims checks the login token's signature locally with the project's
-  // public key (cached), instead of asking the Supabase Auth server on every
-  // page load like getUser does. It still refreshes an expiring session.
+  // getClaims verifies the login token and refreshes an expiring session.
+  // With asymmetric signing keys it checks the token locally; otherwise it
+  // asks the Supabase Auth server, like getUser.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 

@@ -1,4 +1,5 @@
 
+import { averageRating } from "@/lib/service-rules";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
@@ -66,12 +67,7 @@ async function ReviewQueue() {
     (review) => review.status === "published"
   );
 
-  const average = published.length
-    ? (
-        published.reduce((sum, review) => sum + review.rating, 0) /
-        published.length
-      ).toFixed(1)
-    : null;
+  const average = averageRating(published.map((review) => review.rating));
 
   return (
     <div className="flex flex-col gap-8">

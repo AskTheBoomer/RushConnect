@@ -1,6 +1,8 @@
 
 "use server";
 
+import { EMAIL_PATTERN, isUuid } from "@/lib/validation";
+import { LOCKED_NAME_KEY } from "@/lib/service-rules";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
 
@@ -8,11 +10,6 @@ type SaveResult = {
   success: boolean;
   message: string;
 };
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function getText(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -217,9 +214,6 @@ export async function savePageText(
 // Services (FR-05.1): add, edit, reorder and hide.
 // ---------------------------------------------------------------------
 
-// The cleaning questions in the inquiry form are tied to this service's
-// name, so its name cannot be changed from the portal.
-const LOCKED_NAME_KEY = "cleaning";
 
 // Choices the inquiry form always offers, so a service cannot use them.
 const RESERVED_NAMES = ["general inquiry", "other"];
@@ -305,7 +299,7 @@ export async function saveService(
   const id = getText(formData, "id");
   const description = getText(formData, "description");
 
-  if (!UUID_PATTERN.test(id)) {
+  if (!isUuid(id)) {
     return { success: false, message: "Service not found." };
   }
 
@@ -416,7 +410,7 @@ export async function moveService(
   const id = getText(formData, "id");
   const direction = getText(formData, "direction");
 
-  if (!UUID_PATTERN.test(id) || (direction !== "up" && direction !== "down")) {
+  if (!isUuid(id) || (direction !== "up" && direction !== "down")) {
     return { success: false, message: "Service not found." };
   }
 
@@ -429,8 +423,13 @@ export async function moveService(
   const from = order.findIndex((service) => service.id === id);
   const to = direction === "up" ? from - 1 : from + 1;
 
-  if (from === -1 || to < 0 || to >= order.length) {
-    return { success: true, message: "" };
+  if (from === -1) {
+    return { success: false, message: "Service not found. Please refresh the page." };
+  }
+
+  // Already first or last: nothing to move.
+  if (to < 0 || to >= order.length) {
+    return { success: true, message: "Order saved." };
   }
 
   [order[from], order[to]] = [order[to], order[from]];
@@ -466,7 +465,7 @@ export async function setServiceVisibility(
   const id = getText(formData, "id");
   const show = getText(formData, "show") === "true";
 
-  if (!UUID_PATTERN.test(id)) {
+  if (!isUuid(id)) {
     return { success: false, message: "Service not found." };
   }
 

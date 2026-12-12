@@ -116,8 +116,10 @@ create table if not exists public.photos (
 );
 
 -- =====================================================================
--- Permissions. Grants say which tables a role may touch at all;
--- the row level security (RLS) policies below decide which rows.
+-- Permissions. Supabase already gives the anon and authenticated roles
+-- broad rights on tables in "public", so these grants are not the real
+-- limit: row level security (RLS), enabled on every table below, is what
+-- decides who may read or change each row.
 -- =====================================================================
 grant usage on schema public to anon, authenticated;
 grant select on public.business_info, public.page_content, public.services,

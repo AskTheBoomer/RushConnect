@@ -7,6 +7,7 @@ import {
   IDLE_LIMIT_MS,
   IDLE_WARNING_MS,
   LAST_ACTIVITY_KEY,
+  LOGOUT_REASON_KEY,
   TIMED_OUT_URL,
 } from "@/lib/admin-idle";
 
@@ -38,6 +39,7 @@ export default function IdleLogout() {
   const router = useRouter();
 
   useEffect(() => {
+    localStorage.removeItem(LOGOUT_REASON_KEY);
     if (!lastActivity()) markActive();
 
     let lastSaved = 0;
@@ -55,10 +57,12 @@ export default function IdleLogout() {
 
       const last = lastActivity();
 
-      // Another tab already ended the session after inactivity.
+      // Another tab already ended the session: after inactivity, or with
+      // the Log out button.
       if (!last) {
         endingSession.current = true;
-        router.replace(TIMED_OUT_URL);
+        const timedOut = localStorage.getItem(LOGOUT_REASON_KEY) === "timeout";
+        router.replace(timedOut ? TIMED_OUT_URL : "/login");
         return;
       }
 
@@ -66,8 +70,17 @@ export default function IdleLogout() {
 
       if (remaining <= 0) {
         endingSession.current = true;
+        localStorage.setItem(LOGOUT_REASON_KEY, "timeout");
         localStorage.removeItem(LAST_ACTIVITY_KEY);
-        void logoutForInactivity();
+        // If the logout request fails (e.g. no connection), try again on the
+        // next check instead of leaving the session open.
+        logoutForInactivity().catch(() => {
+          localStorage.setItem(
+            LAST_ACTIVITY_KEY,
+            String(Date.now() - IDLE_LIMIT_MS),
+          );
+          endingSession.current = false;
+        });
         return;
       }
 
@@ -98,10 +111,16 @@ export default function IdleLogout() {
 
   return (
     <div
-      role="alert"
       className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border border-[#a87bc7] bg-white px-5 py-4 text-center text-sm text-[#1d1b22] shadow-[0_8px_24px_rgba(29,27,34,0.15)] sm:flex-row sm:text-left"
     >
-      <p className="flex-1">
+      {/* Announced once; the countdown below changes every second, so
+          screen readers are not told about each tick. */}
+      <p role="alert" className="sr-only">
+        For your security, you will be logged out in under two minutes because
+        the portal has been inactive.
+      </p>
+
+      <p aria-hidden="true" className="flex-1">
         For your security, you will be logged out in{" "}
         <span className="font-semibold">
           {minutes}:{seconds}

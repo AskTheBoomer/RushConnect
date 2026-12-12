@@ -52,12 +52,13 @@ export default function AdminPhotoList({
         .delete()
         .eq("id", photo.id)
         .select("id")
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
 
       if (!data) {
-        throw new Error("The photo record could not be deleted.");
+        setMessage("The photo record could not be deleted. Please refresh and try again.");
+        return;
       }
 
       // Remove the deleted record from the displayed list.
@@ -71,13 +72,15 @@ export default function AdminPhotoList({
       );
 
       if (paths.length > 0) {
-        const { error: storageError } = await supabase.storage
+        const { data: removed, error: storageError } = await supabase.storage
           .from("photos")
           .remove(paths);
 
-        if (storageError) {
+        // Storage reports no error when it removes nothing, so check the count.
+        if (storageError || (removed ?? []).length !== paths.length) {
+          console.error("Photo file cleanup failed:", storageError);
           setMessage(
-            `The record "${photo.title}" was deleted, but its storage files could not be removed: ${storageError.message}`
+            `"${photo.title}" was removed from the website, but its image files could not be deleted from storage.`
           );
           return;
         }
@@ -85,11 +88,8 @@ export default function AdminPhotoList({
 
       setMessage(`"${photo.title}" was deleted successfully.`);
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to delete the photo record."
-      );
+      console.error("Photo delete failed:", error);
+      setMessage("Unable to delete the photo. Please try again.");
     } finally {
       setBusyId(null);
     }
@@ -158,10 +158,10 @@ export default function AdminPhotoList({
         })
         .eq("id", photo.id)
         .select("id, title, service, before_path, after_path")
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
-      if (!data) throw new Error("The photo could not be updated.");
+      if (!data) throw new Error("No photo record was updated.");
 
       setPhotos((current) =>
         current.map((item) => (item.id === photo.id ? (data as Photo) : item))
@@ -175,11 +175,11 @@ export default function AdminPhotoList({
       ].filter((path): path is string => Boolean(path));
 
       if (replaced.length > 0) {
-        const { error: storageError } = await supabase.storage
+        const { data: removed, error: storageError } = await supabase.storage
           .from("photos")
           .remove(replaced);
 
-        if (storageError) {
+        if (storageError || (removed ?? []).length !== replaced.length) {
           console.error("Old photo cleanup failed:", storageError);
         }
       }
@@ -188,14 +188,15 @@ export default function AdminPhotoList({
     } catch (error) {
       // Nothing was saved, so remove any images uploaded for this edit.
       if (uploadedPaths.length > 0) {
-        await supabase.storage.from("photos").remove(uploadedPaths);
+        try {
+          await supabase.storage.from("photos").remove(uploadedPaths);
+        } catch (cleanupError) {
+          console.error("Photo cleanup failed:", cleanupError);
+        }
       }
 
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to update the photo. Please try again."
-      );
+      console.error("Photo update failed:", error);
+      setMessage("Unable to update the photo. Please try again.");
     } finally {
       setBusyId(null);
     }
@@ -203,9 +204,14 @@ export default function AdminPhotoList({
 
   if (photos.length === 0) {
     return (
-      <p className="text-sm text-gray-600">
-        No photo records yet.
-      </p>
+      <div className="flex flex-col gap-3">
+        {message && (
+          <p role="status" className="text-sm text-gray-700">
+            {message}
+          </p>
+        )}
+        <p className="text-sm text-gray-600">No photo records yet.</p>
+      </div>
     );
   }
 
@@ -353,7 +359,7 @@ function PhotoEditForm({
       </label>
 
       <label className="flex flex-col gap-1 font-medium">
-        Service or description
+        Service
         <input
           value={service}
           onChange={(event) => setService(event.target.value)}

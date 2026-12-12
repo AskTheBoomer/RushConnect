@@ -64,7 +64,13 @@ async function InquiryList({
   if (!(await owner.isAdmin)) return <NotOwner />;
 
   if (error) {
-    return <p>Unable to load inquiries. Please try again.</p>;
+    console.error("Inquiries loading failed:", error.message);
+
+    return (
+      <p role="alert" className="text-sm text-red-600">
+        Could not load inquiries. Please try again.
+      </p>
+    );
   }
 
   const all = (data ?? []) as Inquiry[];

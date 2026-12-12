@@ -10,6 +10,7 @@ import {
   moveService,
   setServiceVisibility,
 } from "@/app/admin/content/actions";
+import { LOCKED_NAME_KEY } from "@/lib/service-rules";
 
 type SaveResult = {
   success: boolean;
@@ -25,16 +26,13 @@ type BusinessInfo = {
   service_location_note: string;
   service_areas: string[];
   instagram_url: string;
-  updated_at: string;
 };
 
 type Service = {
   id: string;
   name: string;
   description: string;
-  highlights: string[];
   service_key: string | null;
-  sort_order: number;
   is_active: boolean;
 };
 
@@ -42,11 +40,10 @@ type PageText = {
   page: string;
   section: string;
   body: string;
-  updated_at: string;
 };
 
 type Props = {
-  business: BusinessInfo | null;
+  business: BusinessInfo;
   services: Service[];
   pageText: PageText[];
 };
@@ -63,14 +60,24 @@ type SaveButtonProps = {
 const inputClass =
   "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#70438f] focus:ring-1 focus:ring-[#a87bc7]";
 
-const textareaClass =
-  "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#70438f] focus:ring-1 focus:ring-[#a87bc7]";
+const textareaClass = inputClass;
 
-function FieldLabel({ children }: { children: ReactNode }) {
+function FieldLabel({
+  children,
+  htmlFor,
+  className = "",
+}: {
+  children: ReactNode;
+  htmlFor: string;
+  className?: string;
+}) {
   return (
-    <span className="mb-1 block text-sm font-medium text-gray-700">
+    <label
+      htmlFor={htmlFor}
+      className={`mb-1 block text-sm font-medium text-gray-700 ${className}`}
+    >
       {children}
-    </span>
+    </label>
   );
 }
 
@@ -202,6 +209,11 @@ export default function AdminContentEditor({
     }
   }
 
+  // Reordering renumbers every service, so only one move may run at a time.
+  const anyServicePending = [...pendingKeys].some((key) =>
+    key.startsWith("service-"),
+  );
+
   function getPageBody(page: string, section: string) {
     return (
       pageText.find(
@@ -229,66 +241,72 @@ export default function AdminContentEditor({
           className="flex flex-col gap-4"
         >
           <div>
-            <FieldLabel>Business name</FieldLabel>
+            <FieldLabel htmlFor="field-name">Business name</FieldLabel>
             <input
+              id="field-name"
               className={inputClass}
               name="name"
-              defaultValue={business?.name ?? ""}
+              defaultValue={business.name}
               maxLength={150}
               required
             />
           </div>
 
           <div>
-            <FieldLabel>Tagline</FieldLabel>
+            <FieldLabel htmlFor="field-tagline">Tagline</FieldLabel>
             <input
+              id="field-tagline"
               className={inputClass}
               name="tagline"
-              defaultValue={business?.tagline ?? ""}
+              defaultValue={business.tagline}
               maxLength={200}
             />
           </div>
 
           <div>
-            <FieldLabel>Phone</FieldLabel>
+            <FieldLabel htmlFor="field-phone">Phone</FieldLabel>
             <input
+              id="field-phone"
               className={inputClass}
               name="phone"
               type="tel"
-              defaultValue={business?.phone ?? ""}
+              defaultValue={business.phone}
               maxLength={30}
             />
           </div>
 
           <div>
-            <FieldLabel>Email</FieldLabel>
+            <FieldLabel htmlFor="field-email">Email</FieldLabel>
             <input
+              id="field-email"
               className={inputClass}
               name="email"
               type="email"
-              defaultValue={business?.email ?? ""}
+              defaultValue={business.email}
               maxLength={254}
             />
           </div>
 
           <div>
-            <FieldLabel>Business hours</FieldLabel>
+            <FieldLabel htmlFor="field-hours">Business hours</FieldLabel>
             <input
+              id="field-hours"
               className={inputClass}
               name="hours"
-              defaultValue={business?.hours ?? ""}
+              defaultValue={business.hours}
               maxLength={300}
             />
           </div>
 
           <div>
-            <FieldLabel>Service location note</FieldLabel>
+            <FieldLabel htmlFor="field-service-location-note">Service location note</FieldLabel>
             <textarea
+              id="field-service-location-note"
               className={textareaClass}
               name="service_location_note"
               rows={3}
               maxLength={300}
-              defaultValue={business?.service_location_note ?? ""}
+              defaultValue={business.service_location_note}
               placeholder="Mobile service — I travel to customers' homes."
             />
             <p className="mt-1 text-xs text-gray-500">
@@ -298,25 +316,27 @@ export default function AdminContentEditor({
           </div>
 
           <div>
-            <FieldLabel>Instagram URL</FieldLabel>
+            <FieldLabel htmlFor="field-instagram-url">Instagram URL</FieldLabel>
             <input
+              id="field-instagram-url"
               className={inputClass}
               name="instagram_url"
               type="url"
               placeholder="https://www.instagram.com/youraccount"
-              defaultValue={business?.instagram_url ?? ""}
+              defaultValue={business.instagram_url}
               maxLength={500}
             />
           </div>
 
           <div>
-            <FieldLabel>Service areas</FieldLabel>
+            <FieldLabel htmlFor="field-service-areas">Service areas</FieldLabel>
             <textarea
+              id="field-service-areas"
               className={textareaClass}
               name="service_areas"
               rows={4}
               placeholder="Enter one service area per line."
-              defaultValue={business?.service_areas?.join("\n") ?? ""}
+              defaultValue={business.service_areas.join("\n")}
             />
             <p className="mt-1 text-xs text-gray-500">
               Enter each service area on a separate line.
@@ -349,9 +369,11 @@ export default function AdminContentEditor({
           <input type="hidden" name="page" value="home" />
           <input type="hidden" name="section" value="intro" />
 
-          <FieldLabel>Homepage introduction</FieldLabel>
+          <FieldLabel htmlFor="field-home-intro">Homepage introduction</FieldLabel>
 
           <textarea
+
+            id="field-home-intro"
             className={textareaClass}
             name="body"
             rows={6}
@@ -387,9 +409,11 @@ export default function AdminContentEditor({
           <input type="hidden" name="page" value="about" />
           <input type="hidden" name="section" value="story" />
 
-          <FieldLabel>Business story</FieldLabel>
+          <FieldLabel htmlFor="field-about-story">Business story</FieldLabel>
 
           <textarea
+
+            id="field-about-story"
             className={textareaClass}
             name="body"
             rows={6}
@@ -414,9 +438,11 @@ export default function AdminContentEditor({
             <input type="hidden" name="page" value="about" />
             <input type="hidden" name="section" value="values" />
 
-            <FieldLabel>Business values</FieldLabel>
+            <FieldLabel htmlFor="field-about-values">Business values</FieldLabel>
 
             <textarea
+
+              id="field-about-values"
               className={textareaClass}
               name="body"
               rows={6}
@@ -453,7 +479,7 @@ export default function AdminContentEditor({
             {services.map((service, index) => {
               const section = `service-${service.id}`;
               const isPending = pendingKeys.has(section);
-              const nameLocked = service.service_key === "cleaning";
+              const nameLocked = service.service_key === LOCKED_NAME_KEY;
               const nameId = `${section}-name`;
               const descriptionId = `${section}-description`;
 
@@ -478,7 +504,7 @@ export default function AdminContentEditor({
 
                     <button
                       type="button"
-                      disabled={isPending || index === 0}
+                      disabled={anyServicePending || index === 0}
                       onClick={() =>
                         runServiceButton(moveService, service.id, {
                           direction: "up",
@@ -492,7 +518,7 @@ export default function AdminContentEditor({
 
                     <button
                       type="button"
-                      disabled={isPending || index === services.length - 1}
+                      disabled={anyServicePending || index === services.length - 1}
                       onClick={() =>
                         runServiceButton(moveService, service.id, {
                           direction: "down",
@@ -525,9 +551,7 @@ export default function AdminContentEditor({
                   >
                     <input type="hidden" name="id" value={service.id} />
 
-                    <label htmlFor={nameId}>
-                      <FieldLabel>Name</FieldLabel>
-                    </label>
+                    <FieldLabel htmlFor={nameId}>Name</FieldLabel>
                     <input
                       id={nameId}
                       className={`${inputClass} disabled:bg-gray-100 disabled:text-gray-600`}
@@ -544,9 +568,7 @@ export default function AdminContentEditor({
                       </p>
                     )}
 
-                    <label htmlFor={descriptionId} className="mt-4 block">
-                      <FieldLabel>Description</FieldLabel>
-                    </label>
+                    <FieldLabel htmlFor={descriptionId} className="mt-4">Description</FieldLabel>
                     <textarea
                       id={descriptionId}
                       className={textareaClass}
@@ -557,20 +579,6 @@ export default function AdminContentEditor({
                       defaultValue={service.description}
                       placeholder={`Describe ${service.name.toLowerCase()}.`}
                     />
-
-                    {service.highlights.length > 0 && (
-                      <div className="mt-3">
-                        <p className="mb-1 text-xs font-medium text-gray-600">
-                          Existing service highlights
-                        </p>
-
-                        <ul className="list-disc pl-5 text-sm text-gray-600">
-                          {service.highlights.map((highlight) => (
-                            <li key={highlight}>{highlight}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
 
                     <SaveButton
                       section={section}
@@ -595,9 +603,7 @@ export default function AdminContentEditor({
             purple style and photo. You can move them afterward.
           </p>
 
-          <label htmlFor="new-service-name">
-            <FieldLabel>Name</FieldLabel>
-          </label>
+          <FieldLabel htmlFor="new-service-name">Name</FieldLabel>
           <input
             id="new-service-name"
             className={inputClass}
@@ -607,9 +613,7 @@ export default function AdminContentEditor({
             placeholder="For example: Window washing"
           />
 
-          <label htmlFor="new-service-description" className="mt-4 block">
-            <FieldLabel>Description</FieldLabel>
-          </label>
+          <FieldLabel htmlFor="new-service-description" className="mt-4">Description</FieldLabel>
           <textarea
             id="new-service-description"
             className={textareaClass}

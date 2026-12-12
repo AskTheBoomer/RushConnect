@@ -53,7 +53,7 @@ export default function SiteFooter() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="w-fit rounded-sm text-sm text-[#3d3846] transition-colors duration-200 hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
+                  className="w-fit rounded-sm text-sm text-[#3d3846] transition-colors duration-200 hover:text-[#5a3574] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
                 >
                   {link.label}
                 </a>
@@ -75,13 +75,13 @@ export default function SiteFooter() {
 
         {/* Copyright and Admin Portal */}
         <div className="mt-12 flex flex-col gap-5 border-t border-[#cfc6d9] pt-7 text-xs text-[#5f5a66] sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            {"\u00A9"} 2026 Evelyn Rush Solutions. All rights reserved.
-          </p>
+          <Suspense fallback={<p>Evelyn Rush Solutions. All rights reserved.</p>}>
+            <Copyright />
+          </Suspense>
 
           <a
             href="/login"
-            className="w-fit rounded-sm font-medium text-[#70438f] transition-colors duration-200 hover:text-[#70438f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
+            className="w-fit rounded-sm font-medium text-[#70438f] transition-colors duration-200 hover:text-[#5a3574] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
           >
             Admin Portal
           </a>
@@ -152,7 +152,7 @@ async function ContactDetails() {
       )}
 
       {/* Phone, email, and Instagram as round icon links */}
-      {(info.phone || info.email || (instagramHandle && info.instagram_url)) && (
+      {(info.phone || info.email || instagramHandle) && (
         <section aria-labelledby="footer-connect">
           <h3
             id="footer-connect"
@@ -188,7 +188,7 @@ async function ContactDetails() {
               </li>
             )}
 
-            {instagramHandle && info.instagram_url && (
+            {instagramHandle && (
               <li>
                 <a
                   href={info.instagram_url}
@@ -262,5 +262,16 @@ function ContactIcon({ name }: { name: "phone" | "email" | "instagram" }) {
         </>
       )}
     </svg>
+  );
+}
+
+// The current year, read at request time so the notice never goes stale.
+async function Copyright() {
+  await connection();
+  return (
+    <p>
+      {"\u00A9"} {new Date().getFullYear()} Evelyn Rush Solutions. All rights
+      reserved.
+    </p>
   );
 }

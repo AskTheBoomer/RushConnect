@@ -2,6 +2,8 @@
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ReviewForm from "@/components/review-form";
+import { averageRating } from "@/lib/service-rules";
+import { getVisibleServices } from "@/lib/site-services";
 
 export default async function ReviewsSection() {
   await connection();
@@ -14,22 +16,13 @@ export default async function ReviewsSection() {
     .eq("status", "published")
     .order("created_at", { ascending: false });
 
-  // Service names for the review form's dropdown.
-  const { data: serviceRows } = await supabase
-    .from("services")
-    .select("name, is_active")
-    .order("sort_order", { ascending: true });
-
-  // Overall average of the published reviews (FR-03.5), rounded to one
-  // decimal place like the Admin Portal.
+  // Overall average of the published reviews (FR-03.5).
   const ratings = (reviews ?? []).map((review) => Number(review.rating) || 0);
-  const average = ratings.length
-    ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
-    : null;
+  const average = averageRating(ratings);
 
-  const serviceNames = (serviceRows ?? [])
-    .filter((row) => row.is_active !== false && row.name)
-    .map((row) => row.name as string);
+  // Service names for the review form's dropdown.
+  const serviceNames =
+    (await getVisibleServices())?.map((service) => service.name) ?? [];
 
   return (
     <section
@@ -155,7 +148,7 @@ export default async function ReviewsSection() {
                       {review.name}
                     </p>
 
-                    {review.service && (
+                    {review.service && review.service !== "Not specified" && (
                       <p className="mt-1 text-xs font-medium text-[#326b63]">
                         {review.service}
                       </p>

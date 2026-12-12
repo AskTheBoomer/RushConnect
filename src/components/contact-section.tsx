@@ -21,6 +21,7 @@ import {
   SQUARE_FEET_MIN,
 } from "@/lib/inquiry-options";
 import TurnstileWidget from "./turnstile-widget";
+import { DEFAULT_SERVICE_NAMES } from "@/lib/service-rules";
 
 const initialState: InquiryState = {
   success: false,
@@ -43,21 +44,14 @@ const STEP_ONE_FIELDS: InquiryField[] = [
   "message",
 ];
 
-// Used until the saved services load, or if they cannot be loaded.
-export const DEFAULT_INQUIRY_SERVICES = [
-  CLEANING_SERVICE,
-  "Organization",
-  "Laundry and Ironing",
-  "Packing & Unpacking",
-];
-
 type ContactSectionProps = {
   // Visible services from the Admin Portal, in website order (FR-05.1).
   services?: string[];
 };
 
 export default function ContactSection({
-  services = DEFAULT_INQUIRY_SERVICES,
+  // Until the saved services load, or if they cannot be loaded.
+  services = DEFAULT_SERVICE_NAMES,
 }: ContactSectionProps) {
   const [state, formAction, isPending] = useActionState(
     submitInquiry,
@@ -528,7 +522,6 @@ export default function ContactSection({
                   }
                   type="text"
                   required
-                  minLength={2}
                   maxLength={100}
                   autoComplete="name"
                   defaultValue={state.values?.name}

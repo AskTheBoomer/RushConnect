@@ -10,7 +10,7 @@ CSC480 capstone.
 
 ## Getting set up
 
-You need [Node.js](https://nodejs.org) 20 or newer (the LTS download is fine)
+You need [Node.js](https://nodejs.org) 20.9 or newer (the LTS download is fine)
 and git.
 
 1. Clone the repo and install packages:
@@ -27,10 +27,22 @@ and git.
    cp .env.example .env.local
    ```
 
-   Fill in the two Supabase values. Bryan will share them privately; they are
-   also in Supabase under **Project Settings → API Keys**. `.env.local` is
-   ignored by git, so it never gets committed. Never paste keys into code,
-   commits, or Discord.
+   Fill in the values. `.env.example` explains each one:
+
+   - **Supabase URL and publishable key:** Supabase → **Project Settings →
+     API Keys**. Never use the secret / service_role key.
+   - **Cloudflare Turnstile (bot check):** the file lists Cloudflare's test
+     keys. The server rejects their tokens, so the inquiry and review forms
+     can't be submitted from a local copy. They also can't be submitted on
+     Vercel preview links; test form submissions on the production site.
+   - **Resend (inquiry emails):** optional locally. Without it, inquiries are
+     still saved and the missed email is logged.
+
+   `.env.local` is ignored by git, so it never gets committed. Never paste
+   keys into code, commits, or Discord.
+
+   **Your local copy uses the live database.** Anything you save in the
+   portal from `localhost` changes the real website.
 
 3. Start the dev server:
 
@@ -94,13 +106,14 @@ branch, fix any conflicts, and push again.
 
 ## Database (Supabase)
 
-The schema and access rules live in `supabase/migrations/`, and placeholder
-data in `supabase/seed.sql`. To set up a fresh Supabase project, run them in
-order in **SQL Editor -> New query**: the migration first, then the seed.
+The schema and access rules live in `supabase/migrations/`, numbered in the
+order they were applied. `supabase/seed.sql` holds the site's starting
+content (business details, page text and services) and no sample reviews or
+inquiries. To set up a fresh Supabase project, run every migration in order in
+**SQL Editor → New query**, then the seed.
 
-One-time content changes for a database that is already set up go in
-`supabase/updates/`. A fresh project doesn't need them, because the seed is
-kept up to date.
+A change to the live database goes in a new numbered migration, and the PR
+says when to run it.
 
 Access rules in short: visitors can read services, business info, page text,
 photos and published reviews. They can submit inquiries and reviews but can
@@ -119,13 +132,20 @@ Every line should say PASS.
 
 `/login` is the owner login and `/admin` is the owner portal. Logged-out
 visitors who open `/admin` are sent to `/login`. Only an account listed in the
-`admins` table can see portal data. The full portal is built in Sprint 3.
+`admins` table can see portal data. The portal logs out after 30 minutes of
+inactivity.
+
+In the portal the owner manages inquiries, reviews (publish, reject, respond,
+unpublish, delete), services (add, edit, reorder, hide), business details,
+page text and before-and-after photos.
 
 ## Project layout
 
 ```
 src/app/        pages and routes (each folder is a URL)
-supabase/       database schema, access rules and seed data
+src/components/ sections of the public site and portal editors
+src/lib/        shared helpers (Supabase clients, bot check, email)
+supabase/       database migrations and starting content
 scripts/        helper scripts (access check)
 public/         static files such as images
 .github/        automated checks (CI)

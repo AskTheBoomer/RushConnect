@@ -21,16 +21,13 @@ type BusinessInfo = {
   service_location_note: string;
   service_areas: string[];
   instagram_url: string;
-  updated_at: string;
 };
 
 type Service = {
   id: string;
   name: string;
   description: string;
-  highlights: string[];
   service_key: string | null;
-  sort_order: number;
   is_active: boolean;
 };
 
@@ -38,7 +35,6 @@ type PageText = {
   page: string;
   section: string;
   body: string;
-  updated_at: string;
 };
 
 type Photo = {
@@ -98,7 +94,8 @@ async function ContentOverview() {
     supabase
       .from("photos")
       .select("*")
-      .order("sort_order"),
+      .order("sort_order")
+      .order("created_at"),
   ]);
 
   // Report database errors rather than silently displaying incomplete content.
@@ -135,7 +132,7 @@ async function ContentOverview() {
         <p className="mt-2 text-sm text-red-700">
           Something went wrong while retrieving website content.
           Please refresh the page. If the problem continues,
-          contact your administrator.
+          contact your developer.
         </p>
       </section>
     );
@@ -168,7 +165,11 @@ async function ContentOverview() {
         <AdminPhotoUpload />
 
         <div className="mt-4">
-          <AdminPhotoList initialPhotos={photoList} />
+          {/* Keyed on the photo ids so a new upload resets the list. */}
+          <AdminPhotoList
+            key={photoList.map((photo) => photo.id).join(",")}
+            initialPhotos={photoList}
+          />
         </div>
       </section>
     </div>
