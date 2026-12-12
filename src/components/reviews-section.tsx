@@ -20,6 +20,13 @@ export default async function ReviewsSection() {
     .select("name, is_active")
     .order("sort_order", { ascending: true });
 
+  // Overall average of the published reviews (FR-03.5), rounded to one
+  // decimal place like the Admin Portal.
+  const ratings = (reviews ?? []).map((review) => Number(review.rating) || 0);
+  const average = ratings.length
+    ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
+    : null;
+
   const serviceNames = (serviceRows ?? [])
     .filter((row) => row.is_active !== false && row.name)
     .map((row) => row.name as string);
@@ -75,6 +82,20 @@ export default async function ReviewsSection() {
             with attention to the little details that make a difference.
             Hear what my clients have to say about their experiences.
           </p>
+
+          {/* Overall average rating */}
+          {!error && average && (
+            <p className="mx-auto mt-5 inline-flex items-center gap-2 rounded-full border border-[#ead9d7] bg-white px-5 py-2 text-sm text-[#3d3846] shadow-sm">
+              <span aria-hidden="true" className="text-lg leading-none text-[#9dd3cb]">
+                {"★"}
+              </span>
+              <span>
+                <span className="font-semibold text-[#1d1b22]">{average}</span>{" "}
+                out of 5 average from {ratings.length}{" "}
+                {ratings.length === 1 ? "review" : "reviews"}
+              </span>
+            </p>
+          )}
         </div>
 
         {/* Database error state */}
