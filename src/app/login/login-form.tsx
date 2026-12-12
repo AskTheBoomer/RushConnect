@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { login, type LoginState } from "./actions";
+import { LAST_ACTIVITY_KEY } from "@/lib/admin-idle";
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(login, {});
+
+  // Start the inactivity clock fresh on the next login (FR-04.1).
+  useEffect(() => {
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
+  }, []);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -44,5 +51,21 @@ export function LoginForm() {
         {pending ? "Logging in..." : "Log in"}
       </button>
     </form>
+  );
+}
+
+// Explains an automatic logout after 30 minutes of inactivity (FR-04.1).
+export function TimeoutNotice() {
+  const searchParams = useSearchParams();
+
+  if (searchParams.get("reason") !== "timeout") return null;
+
+  return (
+    <p
+      role="status"
+      className="mb-4 rounded-lg border border-[#e3d5ed] bg-[#f3edf8] px-3 py-2 text-sm text-[#3d3846]"
+    >
+      You were logged out after 30 minutes of inactivity. Please log in again.
+    </p>
   );
 }
