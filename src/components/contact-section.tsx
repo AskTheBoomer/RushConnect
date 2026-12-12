@@ -43,7 +43,22 @@ const STEP_ONE_FIELDS: InquiryField[] = [
   "message",
 ];
 
-export default function ContactSection() {
+// Used until the saved services load, or if they cannot be loaded.
+export const DEFAULT_INQUIRY_SERVICES = [
+  CLEANING_SERVICE,
+  "Organization",
+  "Laundry and Ironing",
+  "Packing & Unpacking",
+];
+
+type ContactSectionProps = {
+  // Visible services from the Admin Portal, in website order (FR-05.1).
+  services?: string[];
+};
+
+export default function ContactSection({
+  services = DEFAULT_INQUIRY_SERVICES,
+}: ContactSectionProps) {
   const [state, formAction, isPending] = useActionState(
     submitInquiry,
     initialState
@@ -293,21 +308,11 @@ export default function ContactSection() {
                     Choose a service
                   </option>
 
-                  <option value={CLEANING_SERVICE}>
-                    Cleaning
-                  </option>
-
-                  <option value="Laundry and Ironing">
-                    Laundry and ironing
-                  </option>
-
-                  <option value="Packing & Unpacking">
-                    Packing &amp; unpacking
-                  </option>
-
-                  <option value="Organization">
-                    Organization
-                  </option>
+                  {services.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
 
                   <option value="General inquiry">
                     General inquiry

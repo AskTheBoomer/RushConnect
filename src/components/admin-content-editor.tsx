@@ -5,7 +5,10 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import {
   saveBusinessInfo,
   savePageText,
-  saveServiceDescription,
+  saveService,
+  addService,
+  moveService,
+  setServiceVisibility,
 } from "@/app/admin/content/actions";
 
 type SaveResult = {
@@ -30,6 +33,9 @@ type Service = {
   name: string;
   description: string;
   highlights: string[];
+  service_key: string | null;
+  sort_order: number;
+  is_active: boolean;
 };
 
 type PageText = {
@@ -51,6 +57,7 @@ type SaveButtonProps = {
   section: string;
   pendingKeys: ReadonlySet<string>;
   messages: Record<string, SaveResult | undefined>;
+  label?: string;
 };
 
 const inputClass =
@@ -71,6 +78,7 @@ function SaveButton({
   section,
   pendingKeys,
   messages,
+  label = "Save changes",
 }: SaveButtonProps) {
   const isPending = pendingKeys.has(section);
   const result = messages[section];
@@ -82,7 +90,7 @@ function SaveButton({
         disabled={isPending}
         className="rounded bg-[#70438f] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#5a3574] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isPending ? "Saving..." : "Save changes"}
+        {isPending ? "Saving..." : label}
       </button>
 
       {result && (
@@ -113,15 +121,12 @@ export default function AdminContentEditor({
     Record<string, SaveResult | undefined>
   >({});
 
-  async function handleSave(
-    event: FormEvent<HTMLFormElement>,
+  // Runs one save action and shows its result next to the matching section.
+  async function runAction(
     action: SaveAction,
     key: string,
-  ) {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
+    formData: FormData,
+  ): Promise<SaveResult | undefined> {
     setPendingKeys((previous) => {
       const next = new Set(previous);
       next.add(key);
@@ -140,6 +145,8 @@ export default function AdminContentEditor({
         ...previous,
         [key]: result,
       }));
+
+      return result;
     } catch (error) {
       console.error("Content save failed:", error);
 
@@ -156,6 +163,42 @@ export default function AdminContentEditor({
         next.delete(key);
         return next;
       });
+    }
+  }
+
+  async function handleSave(
+    event: FormEvent<HTMLFormElement>,
+    action: SaveAction,
+    key: string,
+  ) {
+    event.preventDefault();
+    await runAction(action, key, new FormData(event.currentTarget));
+  }
+
+  // For the move and hide buttons, which send only the service id.
+  function runServiceButton(
+    action: SaveAction,
+    serviceId: string,
+    extra: Record<string, string>,
+  ) {
+    const formData = new FormData();
+    formData.set("id", serviceId);
+    for (const [name, value] of Object.entries(extra)) {
+      formData.set(name, value);
+    }
+    void runAction(action, `service-${serviceId}`, formData);
+  }
+
+  async function handleAddService(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const result = await runAction(
+      addService,
+      "service-new",
+      new FormData(form),
+    );
+    if (result?.success) {
+      form.reset();
     }
   }
 
@@ -391,84 +434,199 @@ export default function AdminContentEditor({
         </div>
       </section>
 
-      {/* SERVICE DESCRIPTIONS */}
+      {/* SERVICES (FR-05.1) */}
       <section className="rounded-lg border border-gray-200 p-5">
-        <h2 className="mb-2 text-lg font-semibold">
-          Service descriptions
-        </h2>
+        <h2 className="mb-2 text-lg font-semibold">Services</h2>
 
         <p className="mb-5 text-sm text-gray-600">
-          Update the descriptions of your existing services.
-          Service names and highlights are not changed here.
+          Add, edit, reorder, or hide the services shown on your website.
+          The website and the inquiry form list them in this order. A
+          hidden service stays saved here, so you can show it again later.
         </p>
 
         {services.length === 0 ? (
           <p className="text-sm text-gray-600">
-            No services are currently available to edit.
+            No services have been added yet.
           </p>
         ) : (
-          <div className="flex flex-col gap-6">
-            {services.map((service) => {
+          <ol className="flex flex-col gap-6">
+            {services.map((service, index) => {
               const section = `service-${service.id}`;
+              const isPending = pendingKeys.has(section);
+              const nameLocked = service.service_key === "cleaning";
+              const nameId = `${section}-name`;
+              const descriptionId = `${section}-description`;
 
               return (
-                <form
+                <li
                   key={service.id}
-                  onSubmit={(event) =>
-                    handleSave(
-                      event,
-                      saveServiceDescription,
-                      section,
-                    )
-                  }
-                  className="border-t border-gray-200 pt-5 first:border-t-0 first:pt-0"
+                  className={`rounded-lg border p-4 ${
+                    service.is_active
+                      ? "border-gray-200"
+                      : "border-dashed border-gray-300 bg-gray-50"
+                  }`}
                 >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={service.id}
-                  />
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <h3 className="mr-auto font-semibold">
+                      {index + 1}. {service.name}
+                      {!service.is_active && (
+                        <span className="ml-2 rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">
+                          Hidden from website
+                        </span>
+                      )}
+                    </h3>
 
-                  <h3 className="mb-3 font-semibold">
-                    {service.name}
-                  </h3>
+                    <button
+                      type="button"
+                      disabled={isPending || index === 0}
+                      onClick={() =>
+                        runServiceButton(moveService, service.id, {
+                          direction: "up",
+                        })
+                      }
+                      aria-label={`Move ${service.name} up`}
+                      className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      ↑ Up
+                    </button>
 
-                  <FieldLabel>Description</FieldLabel>
+                    <button
+                      type="button"
+                      disabled={isPending || index === services.length - 1}
+                      onClick={() =>
+                        runServiceButton(moveService, service.id, {
+                          direction: "down",
+                        })
+                      }
+                      aria-label={`Move ${service.name} down`}
+                      className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      ↓ Down
+                    </button>
 
-                  <textarea
-                    className={textareaClass}
-                    name="description"
-                    rows={5}
-                    maxLength={1000}
-                    required
-                    defaultValue={service.description}
-                    placeholder={`Describe ${service.name.toLowerCase()}.`}
-                  />
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() =>
+                        runServiceButton(setServiceVisibility, service.id, {
+                          show: service.is_active ? "false" : "true",
+                        })
+                      }
+                      className="rounded border border-gray-300 px-3 py-1 text-sm hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {service.is_active ? "Hide from website" : "Show on website"}
+                    </button>
+                  </div>
 
-                  {service.highlights.length > 0 && (
-                    <div className="mt-3">
-                      <p className="mb-1 text-xs font-medium text-gray-600">
-                        Existing service highlights
+                  <form
+                    onSubmit={(event) =>
+                      handleSave(event, saveService, section)
+                    }
+                  >
+                    <input type="hidden" name="id" value={service.id} />
+
+                    <label htmlFor={nameId}>
+                      <FieldLabel>Name</FieldLabel>
+                    </label>
+                    <input
+                      id={nameId}
+                      className={`${inputClass} disabled:bg-gray-100 disabled:text-gray-600`}
+                      name="name"
+                      maxLength={100}
+                      required
+                      disabled={nameLocked}
+                      defaultValue={service.name}
+                    />
+                    {nameLocked && (
+                      <p className="mt-1 text-xs text-gray-600">
+                        This name can&apos;t be changed because the
+                        inquiry form&apos;s cleaning questions depend on it.
                       </p>
+                    )}
 
-                      <ul className="list-disc pl-5 text-sm text-gray-600">
-                        {service.highlights.map((highlight) => (
-                          <li key={highlight}>{highlight}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                    <label htmlFor={descriptionId} className="mt-4 block">
+                      <FieldLabel>Description</FieldLabel>
+                    </label>
+                    <textarea
+                      id={descriptionId}
+                      className={textareaClass}
+                      name="description"
+                      rows={5}
+                      maxLength={1000}
+                      required
+                      defaultValue={service.description}
+                      placeholder={`Describe ${service.name.toLowerCase()}.`}
+                    />
 
-                  <SaveButton
-                    section={section}
-                    pendingKeys={pendingKeys}
-                    messages={messages}
-                  />
-                </form>
+                    {service.highlights.length > 0 && (
+                      <div className="mt-3">
+                        <p className="mb-1 text-xs font-medium text-gray-600">
+                          Existing service highlights
+                        </p>
+
+                        <ul className="list-disc pl-5 text-sm text-gray-600">
+                          {service.highlights.map((highlight) => (
+                            <li key={highlight}>{highlight}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <SaveButton
+                      section={section}
+                      pendingKeys={pendingKeys}
+                      messages={messages}
+                    />
+                  </form>
+                </li>
               );
             })}
-          </div>
+          </ol>
         )}
+
+        {/* ADD A SERVICE */}
+        <form
+          onSubmit={handleAddService}
+          className="mt-8 border-t border-gray-200 pt-5"
+        >
+          <h3 className="mb-1 font-semibold">Add a service</h3>
+          <p className="mb-4 text-sm text-gray-600">
+            New services appear at the end of the list with the standard
+            purple style and photo. You can move them afterward.
+          </p>
+
+          <label htmlFor="new-service-name">
+            <FieldLabel>Name</FieldLabel>
+          </label>
+          <input
+            id="new-service-name"
+            className={inputClass}
+            name="name"
+            maxLength={100}
+            required
+            placeholder="For example: Window washing"
+          />
+
+          <label htmlFor="new-service-description" className="mt-4 block">
+            <FieldLabel>Description</FieldLabel>
+          </label>
+          <textarea
+            id="new-service-description"
+            className={textareaClass}
+            name="description"
+            rows={4}
+            maxLength={1000}
+            required
+            placeholder="Describe what this service includes."
+          />
+
+          <SaveButton
+            section="service-new"
+            pendingKeys={pendingKeys}
+            messages={messages}
+            label="Add service"
+          />
+        </form>
       </section>
     </div>
   );

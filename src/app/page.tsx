@@ -9,6 +9,7 @@ import ServicesSection from "@/components/services-section";
 import PhotoGallery from "@/components/photo-gallery";
 import ReviewsSection from "@/components/reviews-section";
 import ContactSection from "@/components/contact-section";
+import ContactSectionLoader from "@/components/contact-section-loader";
 
 export default function Home() {
   return (
@@ -71,7 +72,9 @@ export default function Home() {
         </Suspense>
 
         {/* 6. Contact */}
-        <ContactSection />
+        <Suspense fallback={<ContactSection />}>
+          <ContactSectionLoader />
+        </Suspense>
       </main>
 
       <SiteFooter />

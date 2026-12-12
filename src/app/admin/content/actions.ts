@@ -213,57 +213,192 @@ export async function savePageText(
   };
 }
 
-export async function saveServiceDescription(
+// ---------------------------------------------------------------------
+// Services (FR-05.1): add, edit, reorder and hide.
+// ---------------------------------------------------------------------
+
+// The cleaning questions in the inquiry form are tied to this service's
+// name, so its name cannot be changed from the portal.
+const LOCKED_NAME_KEY = "cleaning";
+
+// Choices the inquiry form always offers, so a service cannot use them.
+const RESERVED_NAMES = ["general inquiry", "other"];
+
+type ServiceRow = {
+  id: string;
+  name: string;
+  service_key: string | null;
+  sort_order: number;
+  is_active: boolean;
+};
+
+function checkServiceText(name: string, description: string): string | null {
+  if (!name || name.length > 100) {
+    return "Please enter a service name of 100 characters or fewer.";
+  }
+  if (RESERVED_NAMES.includes(name.toLowerCase())) {
+    return `"${name}" is already a choice on the inquiry form. Please use a different name.`;
+  }
+  if (!description || description.length > 1000) {
+    return "Please enter a service description of 1,000 characters or fewer.";
+  }
+  return null;
+}
+
+type OwnerSupabase = Awaited<ReturnType<typeof getOwner>>["supabase"];
+
+type LoadedServices =
+  | { error: string }
+  | { supabase: OwnerSupabase; services: ServiceRow[] };
+
+// Every service, in website order. Only the owner may continue.
+async function loadServicesForOwner(): Promise<LoadedServices> {
+  const owner = await getOwner();
+
+  if (!(await owner.isAdmin)) {
+    return { error: "You are not authorized to edit website content." };
+  }
+
+  const { data, error } = await owner.supabase
+    .from("services")
+    .select("id, name, service_key, sort_order, is_active")
+    .order("sort_order")
+    .order("created_at");
+
+  if (error || !data) {
+    console.error("Service lookup failed:", error?.message);
+    return { error: "Could not load services. Please try again." };
+  }
+
+  return { supabase: owner.supabase, services: data as ServiceRow[] };
+}
+
+function nameTaken(services: ServiceRow[], name: string, exceptId?: string) {
+  return services.some(
+    (service) =>
+      service.id !== exceptId &&
+      service.name.trim().toLowerCase() === name.toLowerCase(),
+  );
+}
+
+// "Window Washing" -> "window-washing", made unique among the services.
+function makeServiceKey(name: string, services: ServiceRow[]) {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 50) || "service";
+
+  let key = base;
+  let count = 2;
+  while (services.some((service) => service.service_key === key)) {
+    key = `${base}-${count}`;
+    count += 1;
+  }
+  return key;
+}
+
+export async function saveService(
   formData: FormData,
 ): Promise<SaveResult> {
   const id = getText(formData, "id");
   const description = getText(formData, "description");
 
-  if (
-    !UUID_PATTERN.test(id) ||
-    !description ||
-    description.length > 1000
-  ) {
+  if (!UUID_PATTERN.test(id)) {
+    return { success: false, message: "Service not found." };
+  }
+
+  const loaded = await loadServicesForOwner();
+  if ("error" in loaded) {
+    return { success: false, message: loaded.error };
+  }
+
+  const current = loaded.services.find((service) => service.id === id);
+  if (!current) {
+    return { success: false, message: "Service not found." };
+  }
+
+  const name =
+    current.service_key === LOCKED_NAME_KEY
+      ? current.name
+      : getText(formData, "name");
+
+  const problem = checkServiceText(name, description);
+  if (problem) {
+    return { success: false, message: problem };
+  }
+
+  if (nameTaken(loaded.services, name, id)) {
     return {
       success: false,
-      message:
-        "Please enter a service description of 1,000 characters or fewer.",
+      message: "Another service already has that name.",
     };
   }
 
-  const owner = await getOwner();
-
-  if (!(await owner.isAdmin)) {
-    return {
-      success: false,
-      message: "You are not authorized to edit website content.",
-    };
-  }
-
-  const { data, error } = await owner.supabase
+  const { error } = await loaded.supabase
     .from("services")
     .update({
+      name,
       description,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", id)
-    .select("id")
-    .maybeSingle();
+    .eq("id", id);
 
   if (error) {
-    console.error("Service description update failed:", error.message);
-
+    console.error("Service update failed:", error.message);
     return {
       success: false,
-      message:
-        "Could not save the service description. Please try again.",
+      message: "Could not save the service. Please try again.",
     };
   }
 
-  if (!data) {
+  refreshContentPages();
+
+  return { success: true, message: "Service saved successfully." };
+}
+
+export async function addService(
+  formData: FormData,
+): Promise<SaveResult> {
+  const name = getText(formData, "name");
+  const description = getText(formData, "description");
+
+  const problem = checkServiceText(name, description);
+  if (problem) {
+    return { success: false, message: problem };
+  }
+
+  const loaded = await loadServicesForOwner();
+  if ("error" in loaded) {
+    return { success: false, message: loaded.error };
+  }
+
+  if (nameTaken(loaded.services, name)) {
     return {
       success: false,
-      message: "Service not found or update not permitted.",
+      message: "A service with that name already exists.",
+    };
+  }
+
+  const lastOrder = loaded.services.reduce(
+    (highest, service) => Math.max(highest, service.sort_order),
+    0,
+  );
+
+  const { error } = await loaded.supabase.from("services").insert({
+    name,
+    description,
+    service_key: makeServiceKey(name, loaded.services),
+    sort_order: lastOrder + 1,
+    is_active: true,
+  });
+
+  if (error) {
+    console.error("Service insert failed:", error.message);
+    return {
+      success: false,
+      message: "Could not add the service. Please try again.",
     };
   }
 
@@ -271,6 +406,102 @@ export async function saveServiceDescription(
 
   return {
     success: true,
-    message: "Service description saved successfully.",
+    message: `"${name}" was added to the website.`,
+  };
+}
+
+export async function moveService(
+  formData: FormData,
+): Promise<SaveResult> {
+  const id = getText(formData, "id");
+  const direction = getText(formData, "direction");
+
+  if (!UUID_PATTERN.test(id) || (direction !== "up" && direction !== "down")) {
+    return { success: false, message: "Service not found." };
+  }
+
+  const loaded = await loadServicesForOwner();
+  if ("error" in loaded) {
+    return { success: false, message: loaded.error };
+  }
+
+  const order = [...loaded.services];
+  const from = order.findIndex((service) => service.id === id);
+  const to = direction === "up" ? from - 1 : from + 1;
+
+  if (from === -1 || to < 0 || to >= order.length) {
+    return { success: true, message: "" };
+  }
+
+  [order[from], order[to]] = [order[to], order[from]];
+
+  // Number the list 1, 2, 3... and save only the rows whose number changed.
+  const changes = order
+    .map((service, index) => ({ service, sortOrder: index + 1 }))
+    .filter(({ service, sortOrder }) => service.sort_order !== sortOrder);
+
+  for (const { service, sortOrder } of changes) {
+    const { error } = await loaded.supabase
+      .from("services")
+      .update({ sort_order: sortOrder })
+      .eq("id", service.id);
+
+    if (error) {
+      console.error("Service reorder failed:", error.message);
+      return {
+        success: false,
+        message: "Could not change the order. Please try again.",
+      };
+    }
+  }
+
+  refreshContentPages();
+
+  return { success: true, message: "Order saved." };
+}
+
+export async function setServiceVisibility(
+  formData: FormData,
+): Promise<SaveResult> {
+  const id = getText(formData, "id");
+  const show = getText(formData, "show") === "true";
+
+  if (!UUID_PATTERN.test(id)) {
+    return { success: false, message: "Service not found." };
+  }
+
+  const loaded = await loadServicesForOwner();
+  if ("error" in loaded) {
+    return { success: false, message: loaded.error };
+  }
+
+  const visible = loaded.services.filter((service) => service.is_active);
+  if (!show && visible.length === 1 && visible[0].id === id) {
+    return {
+      success: false,
+      message: "At least one service must stay on the website.",
+    };
+  }
+
+  const { error } = await loaded.supabase
+    .from("services")
+    .update({ is_active: show, updated_at: new Date().toISOString() })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Service visibility update failed:", error.message);
+    return {
+      success: false,
+      message: "Could not update the service. Please try again.",
+    };
+  }
+
+  refreshContentPages();
+
+  return {
+    success: true,
+    message: show
+      ? "The service is back on the website."
+      : "The service is hidden from the website.",
   };
 }

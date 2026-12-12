@@ -14,9 +14,8 @@ type ServiceCard = {
   description: string;
 };
 
-// Photo and colors for each service, in the order they appear on the page.
-// The name and description shown here are only used if nothing is saved
-// in the Admin Portal.
+// Photo and colors for the original four services, matched by service_key.
+// The whole list is shown only if the saved services cannot be loaded.
 const DEFAULT_SERVICES: ServiceCard[] = [
   {
     key: "cleaning",
@@ -80,7 +79,8 @@ const getServices = cache(async (): Promise<ServiceCard[]> => {
   const { data, error } = await supabase
     .from("services")
     .select("service_key, name, description, is_active, sort_order")
-    .order("sort_order", { ascending: true });
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error || !data || data.length === 0) {
     if (error) {
@@ -89,38 +89,23 @@ const getServices = cache(async (): Promise<ServiceCard[]> => {
     return DEFAULT_SERVICES;
   }
 
-  const saved = data.filter((row) => row.is_active !== false);
+  // Services show in the order saved in the Admin Portal (FR-05.1).
+  // Hidden services are left out. The original four keep their own photo
+  // and colors; any service added in the portal uses the standard style.
+  return data
+    .filter((row) => row.is_active !== false && row.name?.trim())
+    .map((row) => {
+      const style =
+        DEFAULT_SERVICES.find((service) => service.key === row.service_key) ??
+        EXTRA_SERVICE_STYLE;
 
-  // Known services keep their place, photo and colors.
-  const known = DEFAULT_SERVICES.flatMap((service) => {
-    const row = saved.find((item) => item.service_key === service.key);
-    if (!row) return [];
-
-    return [
-      {
-        ...service,
-        name: row.name?.trim() || service.name,
-        description: row.description?.trim() || service.description,
-      },
-    ];
-  });
-
-  // Any other service saved in the portal goes after them.
-  const extra = saved
-    .filter(
-      (row) =>
-        !DEFAULT_SERVICES.some((service) => service.key === row.service_key)
-    )
-    .map((row) => ({
-      ...EXTRA_SERVICE_STYLE,
-      key: row.service_key ?? row.name,
-      name: row.name?.trim() ?? "",
-      description: row.description?.trim() ?? "",
-    }))
-    .filter((service) => service.name);
-
-  const services = [...known, ...extra];
-  return services.length > 0 ? services : DEFAULT_SERVICES;
+      return {
+        ...style,
+        key: row.service_key ?? row.name,
+        name: row.name.trim(),
+        description: row.description?.trim() ?? "",
+      };
+    });
 });
 
 async function SavedServiceCards() {

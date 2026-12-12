@@ -29,6 +29,9 @@ type Service = {
   name: string;
   description: string;
   highlights: string[];
+  service_key: string | null;
+  sort_order: number;
+  is_active: boolean;
 };
 
 type PageText = {
@@ -83,7 +86,8 @@ async function ContentOverview() {
     supabase
       .from("services")
       .select("*")
-      .order("sort_order"),
+      .order("sort_order")
+      .order("created_at"),
 
     supabase
       .from("page_content")
