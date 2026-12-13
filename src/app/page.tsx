@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import SiteHeader from "@/components/site-header";
@@ -10,6 +11,12 @@ import PhotoGallery from "@/components/photo-gallery";
 import ReviewsSection from "@/components/reviews-section";
 import ContactSection from "@/components/contact-section";
 import ContactSectionLoader from "@/components/contact-section-loader";
+import BusinessStructuredData from "@/components/business-structured-data";
+
+// The homepage is the site's one public page; this is its official address.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
@@ -55,6 +62,11 @@ export default function Home() {
       </main>
 
       <SiteFooter />
+
+      {/* Business details for search engines; nothing visible (#104). */}
+      <Suspense fallback={null}>
+        <BusinessStructuredData />
+      </Suspense>
     </>
   );
 }
