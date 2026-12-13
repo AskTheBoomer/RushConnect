@@ -73,18 +73,12 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        {/* Copyright and Admin Portal */}
-        <div className="mt-12 flex flex-col gap-5 border-t border-[#cfc6d9] pt-7 text-xs text-[#5f5a66] sm:flex-row sm:items-center sm:justify-between">
+        {/* Copyright. The owner logs in at a private address, so there is no
+            Admin Portal link here (#100). */}
+        <div className="mt-12 flex flex-col gap-5 border-t border-[#cfc6d9] pt-7 text-xs text-[#5f5a66] sm:flex-row sm:items-center">
           <Suspense fallback={<p>Evelyn Rush Solutions. All rights reserved.</p>}>
             <Copyright />
           </Suspense>
-
-          <a
-            href="/login"
-            className="w-fit rounded-sm font-medium text-[#70438f] transition-colors duration-200 hover:text-[#5a3574] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a87bc7] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9e4ef]"
-          >
-            Admin Portal
-          </a>
         </div>
       </div>
     </footer>

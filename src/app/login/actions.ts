@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { TIMED_OUT_URL } from "@/lib/admin-idle";
+import { adminLoginPath } from "@/lib/admin-login-path";
 
 export type LoginState = { error?: string };
 
@@ -28,7 +28,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect(adminLoginPath());
 }
 
 // Called by the Admin Portal after 30 minutes of inactivity (FR-04.1).
@@ -37,5 +37,5 @@ export async function logout() {
 export async function logoutForInactivity() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
-  redirect(TIMED_OUT_URL);
+  redirect(`${adminLoginPath()}?reason=timeout`);
 }

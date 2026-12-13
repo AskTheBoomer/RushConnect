@@ -13,5 +13,6 @@ export const LAST_ACTIVITY_KEY = "admin-last-activity";
 // tell that apart from a normal "Log out" click. Cleared when the portal opens.
 export const LOGOUT_REASON_KEY = "admin-logout-reason";
 
-// Where an inactivity logout sends the owner; the login page explains it.
-export const TIMED_OUT_URL = "/login?reason=timeout";
+// The login page's address, saved by the login page itself. Logged-out portal
+// tabs go back to it; the address is private, so it is never in the code.
+export const LOGIN_PATH_KEY = "admin-login-path";
