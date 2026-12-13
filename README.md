@@ -149,6 +149,19 @@ In the portal the owner manages inquiries, reviews (publish, reject, respond,
 unpublish, delete), services (add, edit, reorder, hide), business details,
 page text and before-and-after photos.
 
+## Search visibility
+
+- `/robots.txt` lets search engines visit the site and points them to the
+  sitemap. It lists nothing as off-limits, so it doesn't reveal the portal.
+- `/sitemap.xml` lists the homepage, the site's one public page.
+- The homepage has a title, description, canonical link, link preview
+  (Open Graph) and business details for search engines (JSON-LD), read from
+  the business information and services in the portal.
+- The site address comes from `SITE_URL` if set, otherwise Vercel's
+  production domain, so it follows the move to the owner's domain.
+- After the owner's domain is live, add it to Google Search Console with her
+  Google account and submit `/sitemap.xml`.
+
 ## Project layout
 
 ```

@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import { Geist, Marcellus, Pinyon_Script } from "next/font/google";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,10 +22,38 @@ const pinyonScript = Pinyon_Script({
   subsets: ["latin"],
 });
 
+const title = "Evelyn Rush Solutions | Professional Cleaning Services";
+const description =
+  "Residential cleaning, organization, laundry and ironing, and packing and unpacking from Evelyn Rush Solutions in the Minneapolis–St. Paul area. Request information online.";
+
+// Search results and link previews (FR-06, #104). metadataBase turns the
+// relative addresses below into full ones on the site's official address.
 export const metadata: Metadata = {
-  title: "Evelyn Rush Solutions | Professional Cleaning Services",
-  description:
-    "Discover Evelyn Rush Solutions through Rush Connect. Explore cleaning services, learn about the business, and get in touch with inquiries.",
+  metadataBase: new URL(siteUrl()),
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    siteName: "Evelyn Rush Solutions",
+    title,
+    description,
+    url: "/",
+    locale: "en_US",
+    images: [
+      {
+        url: "/hero-background.webp",
+        width: 1774,
+        height: 887,
+        alt: "Evelyn Rush Solutions cleaning services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/hero-background.webp"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
