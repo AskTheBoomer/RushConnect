@@ -7,8 +7,8 @@ import {
   IDLE_LIMIT_MS,
   IDLE_WARNING_MS,
   LAST_ACTIVITY_KEY,
+  LOGIN_PATH_KEY,
   LOGOUT_REASON_KEY,
-  TIMED_OUT_URL,
 } from "@/lib/admin-idle";
 
 // Anything the owner does in the portal counts as activity.
@@ -62,7 +62,8 @@ export default function IdleLogout() {
       if (!last) {
         endingSession.current = true;
         const timedOut = localStorage.getItem(LOGOUT_REASON_KEY) === "timeout";
-        router.replace(timedOut ? TIMED_OUT_URL : "/login");
+        const loginPath = localStorage.getItem(LOGIN_PATH_KEY) || "/";
+        router.replace(timedOut ? `${loginPath}?reason=timeout` : loginPath);
         return;
       }
 

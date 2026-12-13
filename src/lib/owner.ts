@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 // Shared check for every owner portal page.
-// - Not logged in: send to /login (second check after src/proxy.ts).
+// - Not logged in: send to the homepage (second check after src/proxy.ts,
+//   which shows "page not found" instead).
 // - Logged in: returns a Supabase client plus `isAdmin`, which the page awaits
 //   together with its own queries so the admin check doesn't add a separate wait.
 //   Row level security already returns nothing to non-owners, and the page shows
@@ -17,7 +18,7 @@ export async function getOwner() {
   // Verified locally against the project's public signing key; no Auth server call.
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) {
-    redirect("/login");
+    redirect("/");
   }
 
   const isAdmin = supabase.rpc("is_admin").then(({ data: result }) => result === true);

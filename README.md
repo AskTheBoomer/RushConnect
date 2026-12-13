@@ -130,10 +130,20 @@ Every line should say PASS.
 
 ## Owner login
 
-`/login` is the owner login and `/admin` is the owner portal. Logged-out
-visitors who open `/admin` are sent to `/login`. Only an account listed in the
-`admins` table can see portal data. The portal logs out after 30 minutes of
-inactivity.
+The owner logs in at a private address set by `ADMIN_LOGIN_PATH` in Vercel
+(Settings → Environment Variables), and the portal is at `/admin`. The address
+is not in the code because this repository is public; ask Bryan for it, and
+don't post it in GitHub or Discord.
+
+- Logged-out visitors who open `/admin` or `/login` see "page not found", and
+  the site doesn't link to the login.
+- If `ADMIN_LOGIN_PATH` is missing, the login is at `/login`, so the owner is
+  never locked out. Locally, leave it empty and use `/login`.
+- To change the address, change the setting and redeploy. The old address
+  stops working.
+
+Only an account listed in the `admins` table can see portal data. The portal
+logs out after 30 minutes of inactivity.
 
 In the portal the owner manages inquiries, reviews (publish, reject, respond,
 unpublish, delete), services (add, edit, reorder, hide), business details,

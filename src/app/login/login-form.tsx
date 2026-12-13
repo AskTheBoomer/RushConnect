@@ -3,14 +3,17 @@
 import { useActionState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { login, type LoginState } from "./actions";
-import { LAST_ACTIVITY_KEY } from "@/lib/admin-idle";
+import { LAST_ACTIVITY_KEY, LOGIN_PATH_KEY } from "@/lib/admin-idle";
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(login, {});
 
-  // Start the inactivity clock fresh on the next login (FR-04.1).
+  // Start the inactivity clock fresh on the next login (FR-04.1), and
+  // remember this page's private address so logged-out portal tabs can
+  // come back here.
   useEffect(() => {
     localStorage.removeItem(LAST_ACTIVITY_KEY);
+    localStorage.setItem(LOGIN_PATH_KEY, window.location.pathname);
   }, []);
 
   return (

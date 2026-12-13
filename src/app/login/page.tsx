@@ -5,7 +5,7 @@ import { LoginForm, TimeoutNotice } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Admin login | Rush Connect",
-  robots: { index: false },
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {
