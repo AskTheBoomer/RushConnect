@@ -30,7 +30,9 @@ and git.
    Fill in the values. `.env.example` explains each one:
 
    - **Supabase URL and publishable key:** Supabase → **Project Settings →
-     API Keys**. Never use the secret / service_role key.
+     API Keys**. Never use the secret / service_role key here.
+   - **Supabase secret key:** lets the server save inquiries and reviews. It
+     goes only in `SUPABASE_SECRET_KEY`, in Vercel and your `.env.local`.
    - **Cloudflare Turnstile (bot check):** the file lists Cloudflare's test
      keys. The server rejects their tokens, so the inquiry and review forms
      can't be submitted from a local copy. They also can't be submitted on
@@ -116,9 +118,10 @@ A change to the live database goes in a new numbered migration, and the PR
 says when to run it.
 
 Access rules in short: visitors can read services, business info, page text,
-photos and published reviews. They can submit inquiries and reviews but can
-never read inquiries or unpublished reviews. Only the owner account can change
-anything.
+photos and published reviews. They can never read inquiries or unpublished
+reviews. Inquiries and reviews are saved only by the website's server, using
+`SUPABASE_SECRET_KEY`, after the bot check and the submission limit pass. The
+public key can't add them. Only the owner account can change anything else.
 
 To confirm the rules hold, run:
 
