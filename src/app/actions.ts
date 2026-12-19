@@ -4,6 +4,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { sendInquiryEmail } from "@/lib/inquiry-email";
 import {
@@ -67,6 +68,7 @@ export async function submitInquiry(
 
   try {
     const supabase = await createClient();
+    const admin = createAdminClient();
     const ip = await visitorIp();
 
     // 1. Validate every field first. Only a submission with no field
@@ -155,7 +157,7 @@ export async function submitInquiry(
     // Fail closed if the rate-limit service fails or returns
     // an unexpected result.
     try {
-      const { data: allowed, error: limitError } = await supabase.rpc(
+      const { data: allowed, error: limitError } = await admin.rpc(
         "allow_submission",
         {
           p_kind: "inquiry",
@@ -225,7 +227,7 @@ export async function submitInquiry(
 
     // 4. Save the inquiry.
     // The database sets status = New and the timestamp.
-    const { error } = await supabase.from("inquiries").insert({
+    const { error } = await admin.from("inquiries").insert({
       name: values.name,
       email: values.email,
       phone: values.phone || null,
@@ -372,6 +374,7 @@ export async function submitReview(
 
   try {
     const supabase = await createClient();
+    const admin = createAdminClient();
     const ip = await visitorIp();
 
     // 1. Validate every field first. Only a submission with no field
@@ -417,7 +420,7 @@ export async function submitReview(
 
     // 2. Rate limit: 3 reviews per 10 minutes per visitor (fail closed).
     try {
-      const { data: allowed, error: limitError } = await supabase.rpc(
+      const { data: allowed, error: limitError } = await admin.rpc(
         "allow_submission",
         {
           p_kind: "review",
@@ -464,9 +467,9 @@ export async function submitReview(
       };
     }
 
-    // 4. Save as pending. Visitors cannot read pending reviews, so the
-    // insert does not ask for the saved row back.
-    const { error } = await supabase.from("reviews").insert({
+    // 4. Save as pending. The server may add reviews but not read them, so
+    // the insert does not ask for the saved row back.
+    const { error } = await admin.from("reviews").insert({
       name: values.name,
       rating,
       service: values.service || "Not specified",

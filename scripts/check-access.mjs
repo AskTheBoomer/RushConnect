@@ -101,6 +101,30 @@ try {
     "visitor cannot submit a pre-published review",
     reviewError ? "" : 'delete the "Access check" review in the portal',
   );
+
+  // Visitors must not be able to save forms without going through the website,
+  // which would skip the bot check and the submission limit (009). These rows
+  // are invalid on purpose, so nothing is saved even if the rules are open:
+  // "permission denied" (42501) means blocked, any other answer means open.
+  const blocked = (error) => error?.code === "42501";
+  const { error: directInquiry } = await supabase.from("inquiries").insert({
+    name: "",
+    email: "check@example.com",
+    message: "Access check",
+  });
+  report(blocked(directInquiry), "visitor cannot add an inquiry directly");
+
+  const { error: directReview } = await supabase
+    .from("reviews")
+    .insert({ name: "", rating: 5, comment: "Access check only." });
+  report(blocked(directReview), "visitor cannot add a review directly");
+
+  // An unknown form name is turned away before anything is recorded.
+  const { error: directLimit } = await supabase.rpc("allow_submission", {
+    p_kind: "check",
+    p_source: "check",
+  });
+  report(blocked(directLimit), "visitor cannot use up the submission limit");
 } catch (err) {
   console.error(`Error: ${err.message}`);
   process.exit(1);
