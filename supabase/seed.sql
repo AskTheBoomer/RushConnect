@@ -20,15 +20,15 @@ values (
 )
 on conflict (id) do nothing;
 
-insert into public.page_content (page, section, body, sort_order)
+insert into public.page_content (page, section, body)
 select * from (values
   ('home', 'intro',
-   'I bring care, consistency, and attention to detail to every home, so you can spend your time on what matters most.', 1),
+   'I bring care, consistency, and attention to detail to every home, so you can spend your time on what matters most.'),
   ('about', 'story',
-   'Evelyn Rush founded Evelyn Rush Solutions in 2023 after more than thirty years as an accountant/tax preparer in tax-related field. I wanted more hands-on work, so I started a cleaning business of my own and run it myself.', 1),
+   'Evelyn Rush founded Evelyn Rush Solutions in 2023 after more than thirty years as an accountant/tax preparer in tax-related field. I wanted more hands-on work, so I started a cleaning business of my own and run it myself.'),
   ('about', 'values',
-   'Reliability, attention to detail, respect for your home, and honest communication.', 2)
-) as v(page, section, body, sort_order)
+   'Reliability, attention to detail, respect for your home, and honest communication.')
+) as v(page, section, body)
 where not exists (select 1 from public.page_content);
 
 -- service_key links each service to its photo and colors on the website.

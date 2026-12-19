@@ -7,14 +7,7 @@ import {
   photoPath,
   validatePhotoFile,
 } from "@/lib/photo-files";
-
-type Photo = {
-  id: string;
-  title: string;
-  service: string;
-  before_path: string | null;
-  after_path: string | null;
-};
+import type { Photo } from "@/lib/portal-types";
 
 export default function AdminPhotoList({
   initialPhotos,

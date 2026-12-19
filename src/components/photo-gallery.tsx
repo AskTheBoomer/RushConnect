@@ -21,7 +21,6 @@ export default async function PhotoGallery() {
     .select("id, title, service, before_path, after_path")
     .not("before_path", "is", null)
     .not("after_path", "is", null)
-    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 
   if (error) {

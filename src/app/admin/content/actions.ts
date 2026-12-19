@@ -5,11 +5,7 @@ import { EMAIL_PATTERN, isUuid } from "@/lib/validation";
 import { LOCKED_NAME_KEY } from "@/lib/service-rules";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
-
-type SaveResult = {
-  success: boolean;
-  message: string;
-};
+import type { ActionResult } from "@/lib/portal-types";
 
 function getText(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -24,7 +20,7 @@ function refreshContentPages() {
 
 export async function saveBusinessInfo(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const name = getText(formData, "name");
   const tagline = getText(formData, "tagline");
   const phone = getText(formData, "phone");
@@ -146,7 +142,7 @@ export async function saveBusinessInfo(
 
 export async function savePageText(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const page = getText(formData, "page");
   const section = getText(formData, "section");
   const body = getText(formData, "body");
@@ -295,7 +291,7 @@ function makeServiceKey(name: string, services: ServiceRow[]) {
 
 export async function saveService(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const id = getText(formData, "id");
   const description = getText(formData, "description");
 
@@ -354,7 +350,7 @@ export async function saveService(
 
 export async function addService(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const name = getText(formData, "name");
   const description = getText(formData, "description");
 
@@ -406,7 +402,7 @@ export async function addService(
 
 export async function moveService(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const id = getText(formData, "id");
   const direction = getText(formData, "direction");
 
@@ -461,7 +457,7 @@ export async function moveService(
 
 export async function setServiceVisibility(
   formData: FormData,
-): Promise<SaveResult> {
+): Promise<ActionResult> {
   const id = getText(formData, "id");
   const show = getText(formData, "show") === "true";
 

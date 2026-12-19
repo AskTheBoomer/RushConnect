@@ -2,6 +2,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
+import type {
+  BusinessInfo,
+  PageText,
+  Photo,
+  Service,
+} from "@/lib/portal-types";
 import AdminPhotoUpload from "@/components/admin-photo-upload";
 import AdminPhotoList from "@/components/admin-photo-list";
 import AdminContentEditor from "@/components/admin-content-editor";
@@ -10,39 +16,6 @@ import { NotOwner } from "../not-owner";
 export const metadata: Metadata = {
   title: "Content | Rush Connect",
   robots: { index: false },
-};
-
-type BusinessInfo = {
-  name: string;
-  tagline: string;
-  phone: string;
-  email: string;
-  hours: string;
-  service_location_note: string;
-  service_areas: string[];
-  instagram_url: string;
-};
-
-type Service = {
-  id: string;
-  name: string;
-  description: string;
-  service_key: string | null;
-  is_active: boolean;
-};
-
-type PageText = {
-  page: string;
-  section: string;
-  body: string;
-};
-
-type Photo = {
-  id: string;
-  title: string;
-  service: string;
-  before_path: string | null;
-  after_path: string | null;
 };
 
 export default function ContentPage() {
@@ -88,13 +61,11 @@ async function ContentOverview() {
     supabase
       .from("page_content")
       .select("*")
-      .order("page")
-      .order("sort_order"),
+      .order("page"),
 
     supabase
       .from("photos")
       .select("*")
-      .order("sort_order")
       .order("created_at"),
   ]);
 

@@ -3,9 +3,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { ReviewStatus } from "@/lib/portal-types";
 import { deleteReview, updateReview } from "./actions";
-
-type ReviewStatus = "pending" | "published" | "rejected";
 
 type Props = {
   reviewId: string;

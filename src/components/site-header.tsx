@@ -3,14 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import BrandLogo from "@/components/brand-logo";
-
-const navigationLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Contact", href: "#contact" },
-];
+import { NAVIGATION_LINKS } from "@/lib/navigation";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,7 +76,7 @@ export default function SiteHeader() {
           aria-label="Main navigation"
           className="hidden items-center gap-6 lg:flex lg:gap-8"
         >
-          {navigationLinks.map((link) => (
+          {NAVIGATION_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -147,7 +140,7 @@ export default function SiteHeader() {
         className="border-t border-[#e8e2d7] bg-[#faf8f3] px-5 py-5 lg:hidden"
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-4">
-          {navigationLinks.map((link) => (
+          {NAVIGATION_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}

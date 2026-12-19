@@ -9,8 +9,6 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-marcellus);
   --font-script: var(--font-pinyon);

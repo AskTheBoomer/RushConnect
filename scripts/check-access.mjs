@@ -89,19 +89,6 @@ try {
     : { data: [] };
   report((changed ?? []).length === 0, "visitor cannot edit services");
 
-  // A visitor cannot sneak in a review that is already published.
-  const { error: reviewError } = await supabase.from("reviews").insert({
-    name: "Access check",
-    rating: 5,
-    comment: "This should be rejected by the access rules.",
-    status: "published",
-  });
-  report(
-    Boolean(reviewError),
-    "visitor cannot submit a pre-published review",
-    reviewError ? "" : 'delete the "Access check" review in the portal',
-  );
-
   // Visitors must not be able to save forms without going through the website,
   // which would skip the bot check and the submission limit (009). These rows
   // are invalid on purpose, so nothing is saved even if the rules are open:

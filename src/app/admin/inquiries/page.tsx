@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
+import type { InquiryStatus } from "@/lib/portal-types";
 import { daysAgo, formatDate } from "../format";
 import { NotOwner } from "../not-owner";
 import { InquiryEditor } from "./inquiry-editor";
@@ -23,7 +24,7 @@ type Inquiry = {
   frequency: string | null;
   location: string | null;
   message: string;
-  status: "new" | "contacted" | "closed";
+  status: InquiryStatus;
   notes: string | null;
   created_at: string;
 };
