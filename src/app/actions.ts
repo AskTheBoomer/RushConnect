@@ -153,70 +153,29 @@ export async function submitInquiry(
       };
     }
 
-    // 2. Rate limit: 3 submissions per 10 minutes per visitor.
-    // Fail closed if the rate-limit service fails or returns
-    // an unexpected result.
-    try {
-      const { data: allowed, error: limitError } = await admin.rpc(
-        "allow_submission",
-        {
-          p_kind: "inquiry",
-          p_source: hashSource(ip),
-        },
-      );
+    // 2. Rate limit: 3 submissions per 10 minutes per visitor (fail closed).
+    const { data: allowed, error: limitError } = await admin.rpc(
+      "allow_submission",
+      { p_kind: "inquiry", p_source: hashSource(ip) },
+    );
 
-      if (limitError) {
-        console.error("Rate limit check failed:", limitError.message);
-
-        return {
-          success: false,
-          message: SUBMISSION_ERROR,
-          values,
-        };
+    if (allowed !== true) {
+      if (allowed !== false) {
+        console.error("Rate limit check failed:", limitError?.message);
       }
-
-      if (allowed === false) {
-        return {
-          success: false,
-          message:
-            "Too many requests. Please wait a few minutes and try again.",
-          values,
-        };
-      }
-
-      if (allowed !== true) {
-        console.error("Rate limit check returned an unexpected result.");
-
-        return {
-          success: false,
-          message: SUBMISSION_ERROR,
-          values,
-        };
-      }
-    } catch (error) {
-      console.error("Rate limit check threw an unexpected error:", error);
 
       return {
         success: false,
-        message: SUBMISSION_ERROR,
+        message:
+          allowed === false
+            ? "Too many requests. Please wait a few minutes and try again."
+            : SUBMISSION_ERROR,
         values,
       };
     }
 
-    // 3. Cloudflare Turnstile bot verification.
-    // Fail closed if verification fails or throws an exception.
-    let verified = false;
-
-    try {
-      verified = await verifyTurnstile(
-        text("cf-turnstile-response"),
-        ip,
-      );
-    } catch (error) {
-      console.error("Turnstile verification failed unexpectedly:", error);
-    }
-
-    if (!verified) {
+    // 3. Cloudflare Turnstile bot verification (fail closed).
+    if (!(await verifyTurnstile(text("cf-turnstile-response"), ip))) {
       return {
         success: false,
         message:
@@ -249,28 +208,16 @@ export async function submitInquiry(
       };
     }
 
-    // 5. Schedule the email after the response.
-    // An email failure must never turn a saved inquiry into
-    // a failed customer submission.
-    try {
-      after(async () => {
-        try {
-          await sendInquiryEmail({
-            ...values,
-            square_feet: isCleaning ? values.square_feet : "",
-            cleaning_type: isCleaning ? values.cleaning_type : "",
-            frequency: isCleaning ? values.frequency : "",
-          });
-        } catch (error) {
-          console.error(
-            "Inquiry email notification failed unexpectedly:",
-            error,
-          );
-        }
-      });
-    } catch (error) {
-      console.error("Could not schedule inquiry email:", error);
-    }
+    // 5. Email the owner after the response. sendInquiryEmail logs its own
+    // failures, so a saved inquiry never looks like a failed submission.
+    after(() =>
+      sendInquiryEmail({
+        ...values,
+        square_feet: isCleaning ? values.square_feet : "",
+        cleaning_type: isCleaning ? values.cleaning_type : "",
+        frequency: isCleaning ? values.frequency : "",
+      }),
+    );
 
     return {
       success: true,
@@ -419,46 +366,28 @@ export async function submitReview(
     }
 
     // 2. Rate limit: 3 reviews per 10 minutes per visitor (fail closed).
-    try {
-      const { data: allowed, error: limitError } = await admin.rpc(
-        "allow_submission",
-        {
-          p_kind: "review",
-          p_source: hashSource(ip),
-        },
-      );
+    const { data: allowed, error: limitError } = await admin.rpc(
+      "allow_submission",
+      { p_kind: "review", p_source: hashSource(ip) },
+    );
 
-      if (limitError || allowed !== true) {
-        if (limitError) {
-          console.error("Review rate limit check failed:", limitError.message);
-        } else if (allowed !== false) {
-          console.error("Review rate limit check returned an unexpected result.");
-        }
-
-        return {
-          success: false,
-          message:
-            allowed === false
-              ? "Too many reviews. Please wait a few minutes and try again."
-              : REVIEW_ERROR,
-          values,
-        };
+    if (allowed !== true) {
+      if (allowed !== false) {
+        console.error("Review rate limit check failed:", limitError?.message);
       }
-    } catch (error) {
-      console.error("Review rate limit check threw an error:", error);
-      return { success: false, message: REVIEW_ERROR, values };
+
+      return {
+        success: false,
+        message:
+          allowed === false
+            ? "Too many reviews. Please wait a few minutes and try again."
+            : REVIEW_ERROR,
+        values,
+      };
     }
 
     // 3. Cloudflare Turnstile bot verification (fail closed).
-    let verified = false;
-
-    try {
-      verified = await verifyTurnstile(text("cf-turnstile-response"), ip);
-    } catch (error) {
-      console.error("Turnstile verification failed unexpectedly:", error);
-    }
-
-    if (!verified) {
+    if (!(await verifyTurnstile(text("cf-turnstile-response"), ip))) {
       return {
         success: false,
         message:

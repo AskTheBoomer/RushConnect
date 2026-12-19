@@ -10,37 +10,13 @@ import {
   moveService,
   setServiceVisibility,
 } from "@/app/admin/content/actions";
+import type {
+  ActionResult,
+  BusinessInfo,
+  PageText,
+  Service,
+} from "@/lib/portal-types";
 import { LOCKED_NAME_KEY } from "@/lib/service-rules";
-
-type SaveResult = {
-  success: boolean;
-  message: string;
-};
-
-type BusinessInfo = {
-  name: string;
-  tagline: string;
-  phone: string;
-  email: string;
-  hours: string;
-  service_location_note: string;
-  service_areas: string[];
-  instagram_url: string;
-};
-
-type Service = {
-  id: string;
-  name: string;
-  description: string;
-  service_key: string | null;
-  is_active: boolean;
-};
-
-type PageText = {
-  page: string;
-  section: string;
-  body: string;
-};
 
 type Props = {
   business: BusinessInfo;
@@ -48,19 +24,17 @@ type Props = {
   pageText: PageText[];
 };
 
-type SaveAction = (formData: FormData) => Promise<SaveResult>;
+type SaveAction = (formData: FormData) => Promise<ActionResult>;
 
 type SaveButtonProps = {
   section: string;
   pendingKeys: ReadonlySet<string>;
-  messages: Record<string, SaveResult | undefined>;
+  messages: Record<string, ActionResult | undefined>;
   label?: string;
 };
 
 const inputClass =
   "w-full rounded border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#70438f] focus:ring-1 focus:ring-[#a87bc7]";
-
-const textareaClass = inputClass;
 
 function FieldLabel({
   children,
@@ -125,7 +99,7 @@ export default function AdminContentEditor({
   );
 
   const [messages, setMessages] = useState<
-    Record<string, SaveResult | undefined>
+    Record<string, ActionResult | undefined>
   >({});
 
   // Runs one save action and shows its result next to the matching section.
@@ -133,7 +107,7 @@ export default function AdminContentEditor({
     action: SaveAction,
     key: string,
     formData: FormData,
-  ): Promise<SaveResult | undefined> {
+  ): Promise<ActionResult | undefined> {
     setPendingKeys((previous) => {
       const next = new Set(previous);
       next.add(key);
@@ -302,7 +276,7 @@ export default function AdminContentEditor({
             <FieldLabel htmlFor="field-service-location-note">Service location note</FieldLabel>
             <textarea
               id="field-service-location-note"
-              className={textareaClass}
+              className={inputClass}
               name="service_location_note"
               rows={3}
               maxLength={300}
@@ -332,7 +306,7 @@ export default function AdminContentEditor({
             <FieldLabel htmlFor="field-service-areas">Service areas</FieldLabel>
             <textarea
               id="field-service-areas"
-              className={textareaClass}
+              className={inputClass}
               name="service_areas"
               rows={4}
               placeholder="Enter one service area per line."
@@ -372,9 +346,8 @@ export default function AdminContentEditor({
           <FieldLabel htmlFor="field-home-intro">Homepage introduction</FieldLabel>
 
           <textarea
-
             id="field-home-intro"
-            className={textareaClass}
+            className={inputClass}
             name="body"
             rows={6}
             maxLength={5000}
@@ -412,9 +385,8 @@ export default function AdminContentEditor({
           <FieldLabel htmlFor="field-about-story">Business story</FieldLabel>
 
           <textarea
-
             id="field-about-story"
-            className={textareaClass}
+            className={inputClass}
             name="body"
             rows={6}
             maxLength={5000}
@@ -441,9 +413,8 @@ export default function AdminContentEditor({
             <FieldLabel htmlFor="field-about-values">Business values</FieldLabel>
 
             <textarea
-
               id="field-about-values"
-              className={textareaClass}
+              className={inputClass}
               name="body"
               rows={6}
               maxLength={5000}
@@ -571,7 +542,7 @@ export default function AdminContentEditor({
                     <FieldLabel htmlFor={descriptionId} className="mt-4">Description</FieldLabel>
                     <textarea
                       id={descriptionId}
-                      className={textareaClass}
+                      className={inputClass}
                       name="description"
                       rows={5}
                       maxLength={1000}
@@ -616,7 +587,7 @@ export default function AdminContentEditor({
           <FieldLabel htmlFor="new-service-description" className="mt-4">Description</FieldLabel>
           <textarea
             id="new-service-description"
-            className={textareaClass}
+            className={inputClass}
             name="description"
             rows={4}
             maxLength={1000}

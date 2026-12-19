@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
-export type SiteService = {
+type SiteService = {
   service_key: string | null;
   name: string;
   description: string;

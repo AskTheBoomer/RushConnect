@@ -4,13 +4,7 @@
 import { isUuid } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
-
-type ReviewStatus = "pending" | "published" | "rejected";
-
-type UpdateReviewResult = {
-  success: boolean;
-  message: string;
-};
+import type { ActionResult, ReviewStatus } from "@/lib/portal-types";
 
 const VALID_STATUSES: ReviewStatus[] = [
   "pending",
@@ -22,7 +16,7 @@ export async function updateReview(
   reviewId: string,
   status: ReviewStatus,
   ownerResponse: string,
-): Promise<UpdateReviewResult> {
+): Promise<ActionResult> {
   if (!isUuid(reviewId)) {
     return {
       success: false,
@@ -94,7 +88,7 @@ export async function updateReview(
 
 export async function deleteReview(
   reviewId: string,
-): Promise<UpdateReviewResult> {
+): Promise<ActionResult> {
   if (!isUuid(reviewId)) {
     return {
       success: false,

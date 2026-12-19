@@ -3,6 +3,7 @@ import { averageRating } from "@/lib/service-rules";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getOwner } from "@/lib/owner";
+import type { ReviewStatus } from "@/lib/portal-types";
 import { formatDate, stars } from "../format";
 import { NotOwner } from "../not-owner";
 import { ReviewEditor } from "./review-editor";
@@ -18,7 +19,7 @@ type Review = {
   rating: number;
   service: string;
   comment: string;
-  status: "pending" | "published" | "rejected";
+  status: ReviewStatus;
   owner_response: string | null;
   created_at: string;
 };

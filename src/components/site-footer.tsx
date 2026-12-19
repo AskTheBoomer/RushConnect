@@ -1,15 +1,8 @@
 
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { NAVIGATION_LINKS } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-const footerLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Contact", href: "#contact" },
-];
 
 export default function SiteFooter() {
   return (
@@ -49,7 +42,7 @@ export default function SiteFooter() {
               aria-label="Footer navigation"
               className="mt-6 flex flex-col gap-y-5"
             >
-              {footerLinks.map((link) => (
+              {NAVIGATION_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}

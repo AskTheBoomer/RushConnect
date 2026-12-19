@@ -3,9 +3,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import type { InquiryStatus } from "@/lib/portal-types";
 import { deleteInquiry, updateInquiry } from "./actions";
-
-type InquiryStatus = "new" | "contacted" | "closed";
 
 type Props = {
   inquiryId: string;

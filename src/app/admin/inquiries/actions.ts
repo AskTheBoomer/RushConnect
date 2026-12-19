@@ -4,13 +4,7 @@
 import { isUuid } from "@/lib/validation";
 import { revalidatePath } from "next/cache";
 import { getOwner } from "@/lib/owner";
-
-type InquiryStatus = "new" | "contacted" | "closed";
-
-type UpdateInquiryResult = {
-  success: boolean;
-  message: string;
-};
+import type { ActionResult, InquiryStatus } from "@/lib/portal-types";
 
 const VALID_STATUSES: InquiryStatus[] = [
   "new",
@@ -22,7 +16,7 @@ export async function updateInquiry(
   inquiryId: string,
   status: InquiryStatus,
   notes: string,
-): Promise<UpdateInquiryResult> {
+): Promise<ActionResult> {
   if (!isUuid(inquiryId)) {
     return {
       success: false,
@@ -90,7 +84,7 @@ export async function updateInquiry(
 
 export async function deleteInquiry(
   inquiryId: string,
-): Promise<UpdateInquiryResult> {
+): Promise<ActionResult> {
   if (!isUuid(inquiryId)) {
     return {
       success: false,
